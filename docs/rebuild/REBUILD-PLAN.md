@@ -692,6 +692,115 @@ launcher remains blocked. Diff checks pass. Runtime/API/device acceptance NOT RU
 workspace-root `B5.5_FINAL_REPORT.md`. Next: owner review then separately authorize B5.6;
 recommended smallest next task is targeted read-only Android acceptance. B5.6/B6 not started.
 
+**B5.6 Android acceptance (2026-11-28) — BLOCKED at precheck.** Emulator `emulator-5554` is
+online and the existing development-client package `com.yamak.assist` is installed. Neither
+local backend 127.0.0.1:8000 nor Metro 127.0.0.1:8081 accepts TCP connections. The owner-directed
+unavailable-backend stop condition was followed: no service start, installation, rebuild or
+environment change. B56-01–10 all BLOCKED; counts 0 PASS / 0 FAIL / 0 NOT VERIFIED / 10 BLOCKED.
+No runtime PASS/product defect claim, token issuance, API/DB access, user-car/profile change or
+session/connectivity alteration. Prior implementation and acceptance history preserved. Report:
+workspace-root `B5.6_ANDROID_ACCEPTANCE_REPORT.md`. UAT is incomplete; conditional docs commit/
+push not performed. Next: approved local backend/Metro availability, then resume B5.6 only.
+B5.7, car mutations and final My Cars design approval were not started.
+
+**B5.6 — RESUMED ANDROID ACCEPTANCE (2026-11-28): BLOCKED with partial runtime results.**
+Original 10-blocked attempt remains above. Uncached effective mysql target verified as local
+yamak_integration_test before authorized Laravel/Metro startup; ports 8000/8081 now listening,
+services left running. Existing synthetic users 4/5 have empty car lists. B56-01/04/07/08/10 PASS
+on account 4 (navigation/empty/Back/normal logout gate/read-only controls). B56-02/03 NOT VERIFIED
+without populated/nullable cars. B56-05/06 NOT VERIFIED as complete cases: refresh spinner/fresh
+GET and real connection-failure/Retry recovery observed, but no populated-row retention coverage.
+B56-09 BLOCKED: second-account token handoff did not confirm/persist a session; no repeat token
+issued. Counts 5 PASS / 0 FAIL / 4 NOT VERIFIED / 1 BLOCKED; no confirmed product defect.
+Two temporary mobile tokens 41/42 remain active until their 24-hour expiry; not revoked. SecureStore
+credentials removed, forwarding restored, source/profiles/car data unchanged. External report
+contains commands/evidence and exact limitations. Canonical changes remain unstaged/uncommitted;
+no push per current instruction. Next: owner review and remaining acceptance prerequisites only;
+no B5.7, data creation, mutation implementation or final design approval.
+
+**B5.6 — Account-5 Session Diagnosis (2026-11-28), read-only.** Existing attempts and latest
+5 PASS / 0 FAIL / 4 NOT VERIFIED / 1 BLOCKED remain unchanged; B56-09 stays BLOCKED. Services/
+emulator available; approved effective DB verified before safe observations. Token 42 metadata:
+AppUser 5, mobile-only, unexpired/unrevoked, no recorded use; expiration/association does not
+explain missing local session. Current unauthenticated state/absent auth keys match prior cleanup.
+Source requires token plus valid user snapshot; direct handoff did not call normal Login, whose
+isVerified requirement differs. First divergence: no provisioning acknowledgment before reload.
+Recorded temporary driver lacked close/error rejection after connection and evaluation deadline;
+its caller reloaded without a persistence success/read-back gate. Pending-await exit-0 behavior
+confirmed offline; actual transport/SecureStore/reload failure remains UNKNOWN. Test setup is the
+LIKELY category; no product defect confirmed. Proposed bounded test-driver completion/read-back
+correction requires separate authorization for reproduction/session writes; no implementation,
+new token, SecureStore write, API probe, service change, source edit or other UAT in this diagnosis.
+Append-only evidence is in the existing external report. No staging/commit/push; no B5.7.
+
+**B5.6 — Account-5 ACK / Read-Back Verification (2026-11-28): BLOCKED at prerequisites.**
+Emulator/client available; ports 8000/8081 not listening. Effective integration DB confirmed
+read-only. Saved keys absent; plaintext unavailable. Token 42 AppUser 5/mobile/unexpired with
+no recorded use does not provide usable plaintext. No driver correction, provisioning, new token,
+session write, reload, service startup or other UAT. ACK/read-back/reload not attempted;
+B56-09 BLOCKED, counts unchanged (5/0/4/1). Original failure UNKNOWN; no product defect confirmed.
+Next: owner review, separately authorized service readiness and usable synthetic session workflow,
+then bounded ACK/read-back only. Prior histories preserved; no staging/commit/push or B5.7.
+
+**B5.6 — Backend Connectivity & Session Readiness (2026-11-28): network READY, session BLOCKED.**
+Exact owner LAN root returns Laravel/HTTP 200. Elevated inspection finds existing same-checkout
+LAN/loopback PHP servers; restricted checks missed listeners. Safe local config confirms
+integration DB/no cache/no URL/socket override; no HTTP DB diagnostic added. Android reaches
+LAN and unchanged configured loopback through existing reverse. Metro 8081 already healthy,
+Android /status succeeds and installed client inspector target connected. No startup/reload,
+configuration/reverse changes or B56 tests. Both session keys absent; token 42 metadata remains
+AppUser 5/mobile/unexpired/no recorded use, usable plaintext unavailable. Totals unchanged
+(5/0/4/1); B56-09 BLOCKED. Next: owner decision on safe session material; fresh issuance needs
+separate authorization before bounded ACK/read-back only. No staging/commit/push or B5.7.
+
+**B5.6 — Synthetic Account-5 Session Provisioning and Isolation Follow-Up (2026-11-28).**
+Session recovery VERIFIED: issuer's own effective local/mysql and SELECT DATABASE() gate passed
+for integration DB; exactly one mobile-only one-hour token43, in-memory handoff. Bounded driver
+confirmed write ACK and separate key/snapshot/userId5 read-back before one controlled restart.
+AuthProvider restored 5; normal Profile/My Cars showed correct synthetic identity and empty list.
+Full B56-09 NOT VERIFIED: no usable A session/transition or populated-data isolation evidence.
+Historical 5/0/4/1 preserved; latest cumulative 5 PASS / 0 FAIL / 5 NOT VERIFIED / 0 BLOCKED.
+B5.6 remains incomplete. Normal Logout restored no session; token43 deletion/absence verified,
+tokens41/42 unchanged, temporary artifacts removed, existing services/reverse preserved.
+No product edits or other cases. Next: owner review and decision on remaining coverage only;
+no new fixtures/tokens/UAT/B5.7 automatically. No staging/commit/push. Full external report appended.
+
+**B5.6 — AppUser-4 Session Recovery (2026-11-28): VERIFIED; acceptance unchanged.**
+Issuer's own guarded effective config and SELECT DATABASE() confirmed integration DB. Existing
+A session/plaintext unavailable; one mobile-only one-hour token44 issued through in-memory
+handoff. ACK/read-back succeeded before one restart; AuthProvider restored 4, normal Profile/
+My Cars showed correct synthetic identity/empty list. Normal Logout removed keys/context;
+token44 deletion/absence verified, tokens41/42 unchanged. Temporary artifacts removed; services/
+reverse preserved. No product/account/car changes or full B56-09. Totals 5/0/5/0 unchanged;
+B56-09 NOT VERIFIED without live transition/populated evidence; B session previously cleaned.
+Next: owner review and separately authorized single cross-account workflow/coverage decision.
+No automatic recoveries, fixtures, other cases or B5.7; no staging/commit/push. External report appended.
+
+**B5.6 — Populated Cars and Cross-Account Android Acceptance (2026-11-28).**
+Verdict PASS WITH DOCUMENTED LIMITATIONS; latest 9 PASS / 0 FAIL / 1 NOT VERIFIED / 0 BLOCKED.
+B56-02/03/05/06 runtime PASS with populated A, nullable B, refresh retention/deduplication and
+network-error/Retry recovery. Actual A/logout/B/logout/A verified own-card checkpoints and
+AuthProvider4/5/4; B56-09 NOT VERIFIED for transient stale-frame absence (no continuous capture).
+Serving PHP provenance and exact write-process resolved integration DB gates passed before
+cars1/2 and one mobile-only one-hour token per account (45/46). ACK/read-back before restarts;
+A token reused in memory. Cleanup complete: normal Logout/absent keys, tokens45/46 absent,
+fixtures force-removed including trashed, baseline IDs/counts/full-row digest restored, 41/42
+unchanged; artifacts removed, connectivity/services preserved. Historical attempts preserved.
+Next: owner review/decision on residual observation limitation. No automatic UAT/B5.7/B6,
+Add/Delete or final UI approval; no product edits/staging/commit/push. External report appended.
+
+**B5.6 owner acceptance / documentation closure (2026-11-28): ACCEPTED WITH LIMITATIONS.**
+Owner authorized documentation-only closure: PASS WITH DOCUMENTED LIMITATIONS, 9 PASS / 0 FAIL /
+1 NOT VERIFIED / 0 BLOCKED. B56-09 remains NOT VERIFIED: correct identity/owner-car checkpoints
+were observed, but continuous transition observation cannot conclusively rule out a brief stale
+flash. This is an evidence gap, not a confirmed product defect. Existing cleanup evidence reviewed:
+fixtures1/2 removed, empty lists restored, tokens45/46 revoked, SecureStore credentials removed,
+tokens41/42 unchanged, artifacts removed. No new runtime/API/DB verification in closure.
+B5.1–B5.5 completed within approved scopes; B5.6 accepted with limitations. B5.7/B6 NOT STARTED;
+final My Cars UI NOT APPROVED; frontend Add/Delete/Edit/Details NOT STARTED. Completed backend
+B5.2 ownership protection remains unchanged. This decision supersedes historical review-pending
+next steps above. Next: await separately authorized next scope; no automatic implementation/UAT.
+
 | # | Feature |
 |---|---|
 | B4 | Edit Profile (`SCREEN-017`) |
