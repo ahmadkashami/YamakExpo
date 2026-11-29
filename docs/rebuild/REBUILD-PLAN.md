@@ -801,6 +801,23 @@ final My Cars UI NOT APPROVED; frontend Add/Delete/Edit/Details NOT STARTED. Com
 B5.2 ownership protection remains unchanged. This decision supersedes historical review-pending
 next steps above. Next: await separately authorized next scope; no automatic implementation/UAT.
 
+**B5.7 analysis / B5.7-A typed POST foundation (2026-11-29): IMPLEMENTED / STATIC VERIFIED.**
+Read-only analysis completed in workspace-root `B5.7_ADD_CAR_READONLY_ANALYSIS_REPORT.md`.
+Only `src/api/user-cars.ts` and its barrel export add CreateMyCarRequest (optional nullable
+string make/model/year/type/status), CreateMyCarResponse (single MyCar), and createMyCar
+through existing apiPost('user-cars', payload). GET is unchanged. Backend source confirms
+HTTP 200, authenticated owner assignment and Car/active server defaults; no client defaults,
+owner identifiers, UI rules or new error handling were introduced.
+Focused installed ESLint passed on both API files; installed TypeScript reported only the
+known unrelated app-tabs.web.tsx(27,38) /explore TS2322. Direct Node 22.22.3 used; diff check
+passed. No runtime/API/build/data/token operations. External report: `B5.7-A_FINAL_REPORT.md`.
+This supersedes only the earlier not-started next-step status: B5.7 analysis is complete,
+API foundation implemented; Add Car UI/final design, B5.7-B and B6 remain unstarted. B5.6
+remains PASS WITH DOCUMENTED LIMITATIONS and B56-09 NOT VERIFIED. Next: owner review and
+explicit next-slice authorization after form fields/requiredness/year rules, Type/Status,
+defaults, cancel/back, success and guaranteed post-create refresh decisions. No hook,
+screen, Backend, dependency or Delete/Edit/Details implementation is authorized by this entry.
+
 | # | Feature |
 |---|---|
 | B4 | Edit Profile (`SCREEN-017`) |

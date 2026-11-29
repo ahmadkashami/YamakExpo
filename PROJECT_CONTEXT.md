@@ -387,6 +387,23 @@ An explicit user decision outranks any document, including this one.
   My Cars UI NOT APPROVED; frontend Add/Delete/Edit/Details NOT STARTED (the completed B5.2
   backend ownership fix remains preserved). This current owner decision supersedes historical
   review-pending next steps above. Next: await separately authorized next scope; no automatic UAT.
+- **B5.7 analysis / B5.7-A typed create API (2026-11-29): IMPLEMENTED / STATIC VERIFIED.**
+  The read-only analysis is complete in workspace-root
+  `B5.7_ADD_CAR_READONLY_ANALYSIS_REPORT.md`; no final Add Car design was approved.
+  `src/api/user-cars.ts` now adds CreateMyCarRequest (optional nullable string
+  make/model/year/type/status), CreateMyCarResponse (one MyCar), and createMyCar using
+  existing authenticated apiPost('user-cars', payload); `src/api/index.ts` exports them.
+  Backend source reconfirmed: HTTP 200, server-owned app_user_id, omitted/null type/status
+  default to Car/active. No client defaults, ownership payload fields or GET changes.
+  Focused installed ESLint passed for both API files. Installed TypeScript reported only
+  the known unrelated app-tabs.web.tsx(27,38) /explore TS2322; no changed-file diagnostics.
+  Direct Node 22.22.3 used; git diff --check passed. Runtime/API/build tests were not run;
+  no cars/tokens/data were created. Report: workspace-root `B5.7-A_FINAL_REPORT.md`.
+  Current scope is API foundation only: no UI, hook, refresh, Backend or dependency change.
+  B5.6 remains PASS WITH DOCUMENTED LIMITATIONS; B56-09 remains NOT VERIFIED. Next: owner
+  review and explicit B5.7-B scope authorization after field/validation, Type/Status,
+  defaults, cancel/back, success navigation and guaranteed list-refresh decisions.
+  Add Car UI/final design, B5.7-B and B6 remain unstarted; prior history is preserved.
 - **Dashboard request tracking** is required (channel, status, coordinates, lifecycle history) and
   is **NOT IMPLEMENTED**.
 - **Canonical create contract:** `POST /api/mobile/v1/requests` is the **only** canonical Mobile

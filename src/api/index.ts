@@ -28,7 +28,14 @@ export {
   type ProfileUser,
   type UpdateProfileRequest,
 } from './profile';
-export { getMyCars, type MyCar, type MyCarsResponse } from './user-cars';
+export {
+  createMyCar,
+  getMyCars,
+  type CreateMyCarRequest,
+  type CreateMyCarResponse,
+  type MyCar,
+  type MyCarsResponse,
+} from './user-cars';
 export {
   createServiceRequest,
   createTrackedServiceRequest,
