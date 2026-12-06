@@ -46,8 +46,10 @@ current plan lives in this file (§5–§6) and in `PROJECT_CONTEXT.md`.
 ### 0.3 Current execution plan (single source of truth)
 
 - **Current roadmap:** `REBUILD-PLAN.md` §5 (Phase B feature numbering B1…B11).
-- **Single next step:** `REBUILD-PLAN.md` §6 (**B2.5B — Backend Request Model Extension**).
-  B2.5A is ✅ COMPLETE / DECISIONS APPROVED; no implementation in this closure.
+- **Single next step:** `REBUILD-PLAN.md` §6 (**B5.7 closed — owner accepted with documented
+  limitation; await the next owner-authorized scope**).
+  B5.7-C acceptance was recorded 2026-12-06 with TC-04 NOT VERIFIED; the B5.7 four-file closure
+  is committed and pushed non-force.
 - **Verified state:** `PROJECT_CONTEXT.md` (CURRENT MASTER STATUS).
 - **Task ledger:** `11-rebuild-backlog.md` (supporting).
 - **Historical order:** `12-rebuild-order.md` (non-current).
@@ -246,8 +248,71 @@ Not listed above is **not implemented**. Do not infer features from the legacy a
 | Phase | Status |
 |---|---|
 | **A** — Authenticated app shell (A1–A7) | ✅ **CLOSED** |
-| **B** — Core features | 🔄 **IN PROGRESS** — **B1 CLOSED**, **B2 IN PROGRESS** |
+| **B** — Core features | 🔄 **IN PROGRESS** — **B5.7 COMPLETED — OWNER ACCEPTED WITH DOCUMENTED LIMITATION (B56-09 remains NOT VERIFIED)** |
 | **C–G** (old phase letters) | **SUPERSEDED** — replaced by the Phase B feature numbering in §5.2 (see §5.6) |
+
+#### Current checkpoint — 2026-12-06
+
+B5.7-C owner acceptance and final scoped Git closure. The 2026-11-29 checkpoint below is
+retained as history; this section wins where they conflict.
+
+| Scope | Current status |
+|---|---|
+| B5.1–B5.6 | Completed/accepted within their approved scopes; B56-09 remains NOT VERIFIED. |
+| B5.7 analysis / B5.7-A | Completed; API foundation pushed at `162454d31cb63f04f28dd634eaee789655a420bf`. |
+| B5.7-B Add Car implementation | Implemented / static verified; owner-accepted through B5.7-C. |
+| B5.7-C manual UAT (executed 2026-11-29) | Completed: 4 PASS / 0 FAIL / 1 NOT VERIFIED / 0 BLOCKED; no confirmed defect. |
+| B5.7 owner acceptance (2026-12-06) | Completed — Owner Accepted with Documented Limitation; Git closure authorized. |
+| Delete/Edit/Details UI, final My Cars design, B6 | Not started / design not approved. |
+
+| UAT case | Result |
+|---|---|
+| TC-01 — Cancel and reopen | PASS |
+| TC-02 — Form validation without creation POST | PASS |
+| TC-03 — Exactly one UI-created car | PASS |
+| TC-04 — Pending and duplicate submission protection | NOT VERIFIED |
+| TC-05 — List refresh, ownership and server defaults | PASS |
+
+TC-04 remains NOT VERIFIED because delivery of a second touch while the first request was
+pending could not be conclusively established. That is an evidence limitation — neither a
+PASS nor a confirmed defect. The earlier B56-09 NOT VERIFIED limitation is preserved.
+
+Cleanup evidence (previously reported; not repeated in this closure): test car ID 3
+physically removed; original zero-car baseline restored including soft-deleted records;
+temporary token ID 47 revoked; existing tokens 41 and 42 preserved; test SecureStore
+credentials cleared; application restarted unauthenticated; temporary test artifacts
+removed; existing services and required environment infrastructure preserved.
+
+Final closure: only `src/app/(app)/my-cars.tsx`, `src/hooks/use-my-cars.ts`,
+`PROJECT_CONTEXT.md` and `docs/rebuild/REBUILD-PLAN.md` are committed with
+`feat(b5): add car creation flow with validation and refresh` and pushed non-force to
+`origin/main`; the external `B5.7-C_MANUAL_UAT_REPORT.md` remains outside Git. No product
+code was changed in this closure; Backend/Legacy and `src/app/register.tsx` are untouched.
+The closure commit SHA is recorded in the final closure report. Next: await the next
+owner-authorized scope; do not start Delete/Edit/Details, final design work or B6.
+
+#### Historical checkpoint — 2026-11-29 (B5.7-B; superseded by the 2026-12-06 acceptance)
+
+Synced with the supplied `YAMAK_LIVE_PROJECT_PLAN_2026-11-09 (3).md` latest B5.7-B
+checkpoint and the local canonical context/report. The attachment is a reference snapshot;
+its historical task prompts and Git policy do not authorize actions in this documentation task.
+
+| Scope | Current status |
+|---|---|
+| B5.1–B5.5 | Completed within their approved scopes. |
+| B5.6 | Completed — PASS WITH DOCUMENTED LIMITATIONS; 9 PASS / 0 FAIL / 1 NOT VERIFIED / 0 BLOCKED. B56-09 remains NOT VERIFIED. |
+| B5.7 analysis | Completed; external read-only analysis report retained. |
+| B5.7-A | Implemented / static verified and pushed at `162454d31cb63f04f28dd634eaee789655a420bf`. |
+| B5.7-B | Implemented / static verified locally; four permitted files unstaged, no commit/push. Runtime NOT TESTED; owner review pending. |
+| Delete/Edit/Details UI, final My Cars design, B6 | Not started / design not approved. |
+
+B5.7-B static evidence: focused ESLint and diff check passed; TypeScript has only the known
+unrelated `/explore` TS2322 baseline. No Android acceptance follows from static checks.
+Next gate: owner reviews the existing diff and `B5.7-B_FINAL_REPORT.md`, then separately
+authorizes bounded manual UAT, including any test session/car writes and verified cleanup.
+Git closure also needs separate authorization. No runtime, code, staging, commit or push
+is authorized by this synchronization. Older status tables and dated entries below are
+historical where they conflict with this checkpoint or the latest canonical context.
 
 ### 5.1 PHASE A — AUTHENTICATED APP SHELL — **CLOSED** (historical, do not re-open)
 
@@ -268,7 +333,7 @@ Not listed above is **not implemented**. Do not infer features from the legacy a
 #### B1 — All Vehicles — ✅ **CLOSED**
 Commit `50e9c67`. See §4.5.
 
-#### B2 — Vehicle Details + **tracked request workflow** — 🔄 **IN PROGRESS**
+#### B2 — Vehicle Details + **tracked request workflow** — historical status snapshot
 
 | Step | Scope | State |
 |---|---|---|
@@ -278,7 +343,7 @@ Commit `50e9c67`. See §4.5.
 | B2.4C | Idempotency conflict → HTTP 409 repair + re-verification | ✅ DONE (backend `86cab6e`) |
 | **B2.5** | Code review / learning gate | ✅ **COMPLETE (review only — triggered the requirements loop below)** |
 | **B2.5A** | **Request Lifecycle + Channel Analysis** | ✅ **COMPLETE / DECISIONS APPROVED** |
-| B2.5B | Backend Request Model Extension (vehicle, channel, coordinates, history, fixed reason catalog + multi-select transition reasons) | ⬅️ **CURRENT NEXT STEP — NOT STARTED** |
+| B2.5B | Backend Request Model Extension (vehicle, channel, coordinates, history, fixed reason catalog + multi-select transition reasons) | **Historical: NOT STARTED at this checkpoint; not the current next step** |
 | B2.5C | Canonical contract update (evolves the single canonical v1 endpoint; no Request v2 API) | ⏳ Blocked on B2.5B |
 | B2.5D | Mobile integration update (location-gated create for all channels) | ⏳ Blocked on B2.5C |
 | B2.5E | Dashboard request tracking | ⏳ Blocked on B2.5C |
@@ -818,6 +883,44 @@ explicit next-slice authorization after form fields/requiredness/year rules, Typ
 defaults, cancel/back, success and guaranteed post-create refresh decisions. No hook,
 screen, Backend, dependency or Delete/Edit/Details implementation is authorized by this entry.
 
+**B5.7-B functional Add Car (2026-11-29): IMPLEMENTED / STATIC VERIFIED —
+AWAITING OWNER REVIEW AND MANUAL UAT.** Only My Cars screen and its hook implement this slice.
+One accessible header Add Car opens a local inline form; blank initial Make/Model/Year,
+required after trimming, Make/Model max 255 with no minimum, Year four ASCII digits within
+1900–current device year. Existing createMyCar receives only trimmed make/model/year;
+no API or Backend change. Synchronous duplicate-save guard, pending/disabled controls,
+validated single-car response/owner, idle Cancel/header-back discard, reset/close on success,
+and in-place Car added feedback. Existing closed-form Back and read-only list remain.
+Hook refreshAfterCreate starts a GET or queues one coalesced reload behind pending GET;
+settlement drains it, layout cleanup clears it on session change/unmount. No optimistic
+records, second store or POST retry. List reload failure stays separate from creation success.
+Session-keyed local content and mounted completion guard discard prior drafts/notices/results.
+422 maps safe supported field errors; 401/403 use existing messaging; uncertain saves keep
+draft and advise checking My Cars before resubmission. No final visual design approval.
+Focused ESLint passed; TypeScript only known app-tabs.web.tsx(27,38) /explore TS2322;
+diff check passed. Runtime NOT TESTED: no automated tests/build/Android/API/DB/token actions.
+Report: workspace-root `B5.7-B_FINAL_REPORT.md`. Four allowed files remain unstaged/uncommitted;
+no push. Next: owner review and separately authorized manual UAT/Git closure. B56-09 remains
+NOT VERIFIED; Delete/Edit/Details and B6 not started. This follow-up supersedes B5.7-B's
+historical not-started status above and preserves prior B5 history.
+
+**B5.7-C manual Add Car UAT / owner acceptance (executed 2026-11-29; accepted 2026-12-06):
+COMPLETED — OWNER ACCEPTED WITH DOCUMENTED LIMITATION.** Focused Android testing recorded
+4 PASS / 0 FAIL / 1 NOT VERIFIED / 0 BLOCKED and no confirmed defect. TC-01 (cancel and
+reopen), TC-02 (validation without creation POST), TC-03 (exactly one UI-created car) and
+TC-05 (list refresh, ownership, server defaults) PASS. TC-04 remains NOT VERIFIED because
+delivery of a second touch while the first request was pending could not be conclusively
+established; pending/disabled controls were observed, but the case is neither a PASS nor a
+confirmed defect. B56-09 remains NOT VERIFIED. The previously reported cleanup (test car
+ID 3 physically removed; original zero-car baseline restored including soft-deleted records;
+token ID 47 revoked; tokens 41/42 preserved; test SecureStore credentials cleared; app
+restarted unauthenticated; temporary artifacts removed; existing services and required
+environment preserved) is recorded here, not repeated. The owner accepted B5.7-C on
+2026-12-06 and authorized the final scoped four-file Git closure. B5.7 is completed; the
+final visual My Cars design remains unapproved, and Delete/Edit/Details and B6 remain
+unstarted. This entry supersedes only the B5.7-B review-pending wording above; all prior
+B5 history is preserved.
+
 | # | Feature |
 |---|---|
 | B4 | Edit Profile (`SCREEN-017`) |
@@ -978,6 +1081,21 @@ not a process break.
 ---
 
 ## 6. CURRENT NEXT STEP — exactly one
+
+**NEXT = Await the next owner-authorized scope.**
+
+B5.7 is closed: B5.7-C manual UAT was owner-accepted on 2026-12-06 as Completed — Owner
+Accepted with Documented Limitation (4 PASS / 0 FAIL / 1 NOT VERIFIED / 0 BLOCKED). TC-04
+remains NOT VERIFIED and there is no confirmed defect; B56-09 remains NOT VERIFIED. The
+four-file B5.7 closure is committed as `feat(b5): add car creation flow with validation and
+refresh` and pushed non-force to `origin/main`. Do not start Delete Car, Edit Car, Car
+Details, final My Cars design work or B6 without explicit owner authorization.
+
+### 6.1 Historical next-step wording — superseded, not an execution instruction
+
+The B2.5B checkpoint below is retained as history only. Current sequencing is the B5.7
+closure above, followed by the next owner-authorized scope; the historical priority claim
+below has no current authority.
 
 > ## ⬅️ **NEXT = B2.5B — Backend Request Model Extension**
 >

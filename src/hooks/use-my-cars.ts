@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { ApiError, getMyCars, type MyCar } from '@/api';
 import { useAuth } from '@/auth';
@@ -11,6 +11,7 @@ export type UseMyCarsResult = {
   isEmpty: boolean;
   refresh: () => void;
   retry: () => void;
+  refreshAfterCreate: () => void;
 };
 
 type CarsState = {
@@ -28,15 +29,19 @@ export function useMyCars(): UseMyCarsResult {
     ? `${user.id}:${accessToken}`
     : null;
   const [state, setState] = useState<CarsState | null>(null);
-  const requestRef = useRef<((mode: 'refresh' | 'retry') => void) | null>(null);
+  const requestRef = useRef<{
+    sessionKey: string;
+    request: (mode: 'refresh' | 'retry' | 'post-create') => void;
+  } | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (sessionKey === null) {
       return;
     }
 
     let active = true;
     let pending = false;
+    let postCreateQueued = false;
 
     const load = async () => {
       if (!active || pending) {
@@ -74,11 +79,21 @@ export function useMyCars(): UseMyCarsResult {
         }));
       } finally {
         pending = false;
+        if (active && postCreateQueued) {
+          postCreateQueued = false;
+          request('refresh');
+        }
       }
     };
 
-    requestRef.current = mode => {
-      if (!active || pending) {
+    function request(mode: 'refresh' | 'retry' | 'post-create') {
+      if (!active || sessionKey === null) {
+        return;
+      }
+      if (pending) {
+        if (mode === 'post-create') {
+          postCreateQueued = true;
+        }
         return;
       }
       setState(current => {
@@ -88,23 +103,31 @@ export function useMyCars(): UseMyCarsResult {
           sessionKey,
           cars: previous?.cars ?? [],
           isLoading: mode === 'retry' && !hasLoaded,
-          isRefreshing: mode === 'refresh' || hasLoaded,
+          isRefreshing: mode !== 'retry' || hasLoaded,
           error: null,
           hasLoaded,
         };
       });
       void load();
-    };
+    }
+
+    requestRef.current = { sessionKey, request };
 
     void load();
     return () => {
       active = false;
+      postCreateQueued = false;
       requestRef.current = null;
     };
   }, [sessionKey]);
 
-  const refresh = useCallback(() => requestRef.current?.('refresh'), []);
-  const retry = useCallback(() => requestRef.current?.('retry'), []);
+  const refresh = useCallback(() => requestRef.current?.request('refresh'), []);
+  const retry = useCallback(() => requestRef.current?.request('retry'), []);
+  const refreshAfterCreate = useCallback(() => {
+    if (requestRef.current?.sessionKey === sessionKey) {
+      requestRef.current.request('post-create');
+    }
+  }, [sessionKey]);
 
   // Hide the previous account's state immediately, before effect cleanup runs.
   const current = sessionKey !== null && state?.sessionKey === sessionKey ? state : null;
@@ -121,5 +144,6 @@ export function useMyCars(): UseMyCarsResult {
     isEmpty: current?.hasLoaded === true && !isLoading && !isRefreshing && error === null && cars.length === 0,
     refresh,
     retry,
+    refreshAfterCreate,
   };
 }

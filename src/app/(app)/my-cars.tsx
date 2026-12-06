@@ -1,13 +1,73 @@
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { MyCar } from '@/api';
+import { ApiError, createMyCar, type MyCar } from '@/api';
+import { extractBackendMessage } from '@/api/api-error';
+import { useAuth } from '@/auth';
 import { ApiErrorRow } from '@/components/home/ApiErrorRow';
 import { BackIcon } from '@/components/vehicle-details/icons';
 import { useMyCars } from '@/hooks/use-my-cars';
 import { colors, interactionOpacity, radius, spacing, typography } from '@/theme';
+
+type CarDraft = { make: string; model: string; year: string };
+type FieldErrors = Partial<Record<keyof CarDraft, string>>;
+const fields = ['make', 'model', 'year'] as const;
+const labels = { make: 'Make', model: 'Model', year: 'Year' };
+const emptyDraft: CarDraft = { make: '', model: '', year: '' };
+const uncertainSaveMessage = 'Creation may have succeeded even if the response was lost. Check My Cars before submitting again.';
+
+function validateDraft(draft: CarDraft): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const field of fields) {
+    if (draft[field].length === 0) {
+      errors[field] = `${labels[field]} is required.`;
+    } else if (field !== 'year' && draft[field].length > 255) {
+      errors[field] = 'Maximum 255 characters.';
+    }
+  }
+  if (draft.year.length > 0 && (
+    !/^[0-9]{4}$/.test(draft.year) || Number(draft.year) < 1900 ||
+    Number(draft.year) > new Date().getFullYear()
+  )) {
+    errors.year = `Enter a four-digit year between 1900 and ${new Date().getFullYear()}.`;
+  }
+  return errors;
+}
+
+function readFieldErrors(body: unknown): FieldErrors {
+  if (typeof body !== 'object' || body === null) return {};
+  const errors = (body as { errors?: unknown }).errors;
+  if (typeof errors !== 'object' || errors === null) return {};
+  const details = (errors as { details?: unknown }).details;
+  if (!Array.isArray(details)) return {};
+  const result: FieldErrors = {};
+  for (const detail of details) {
+    if (typeof detail !== 'object' || detail === null) continue;
+    for (const field of fields) {
+      if (detail.field === field) {
+        const message = extractBackendMessage({ message: detail.message });
+        if (message !== undefined) result[field] = message;
+      }
+    }
+  }
+  return result;
+}
+
+function isCreatedCarResponse(value: unknown, ownerId: string): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const response = value as Record<string, unknown>;
+  if (response.success !== true || typeof response.message !== 'string' || response.errors !== null ||
+    typeof response.data !== 'object' || response.data === null || Array.isArray(response.data)) return false;
+  const car = response.data as Record<string, unknown>;
+  return typeof car.id === 'number' && Number.isInteger(car.id) && car.id > 0 &&
+    car._id === String(car.id) && car.userId === ownerId &&
+    fields.every(field => car[field] === null || typeof car[field] === 'string') &&
+    typeof car.type === 'string' && typeof car.status === 'string' &&
+    (car.createdAt === null || typeof car.createdAt === 'string') &&
+    (car.updatedAt === null || typeof car.updatedAt === 'string');
+}
 
 function MyCarCard({ car }: { car: MyCar }) {
   const make = car.make?.trim() || 'Not provided';
@@ -30,9 +90,94 @@ function MyCarCard({ car }: { car: MyCar }) {
 }
 
 export default function MyCarsScreen() {
+  const { status, user, accessToken } = useAuth();
+  if (status !== 'authenticated' || user === null || accessToken === null) return null;
+
+  // A new session gets a fresh form and list; no previous draft or completion can cross accounts.
+  return <MyCarsContent key={`${user.id}:${accessToken}`} ownerId={String(user.id)} />;
+}
+
+function MyCarsContent({ ownerId }: { ownerId: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { cars, isLoading, isRefreshing, error, isEmpty, refresh, retry } = useMyCars();
+  const { cars, isLoading, isRefreshing, error, isEmpty, refresh, retry, refreshAfterCreate } = useMyCars();
+  const [formOpen, setFormOpen] = useState(false);
+  const [draft, setDraft] = useState<CarDraft>(emptyDraft);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
+  const mountedRef = useRef(false);
+  const listRef = useRef<FlatList<MyCar>>(null);
+
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  function closeForm() {
+    if (savingRef.current) return;
+    setFormOpen(false);
+    setDraft(emptyDraft);
+    setFieldErrors({});
+    setSaveError(null);
+  }
+
+  function openForm() {
+    if (savingRef.current || formOpen) return;
+    setDraft(emptyDraft);
+    setFieldErrors({});
+    setSaveError(null);
+    setSaved(false);
+    setFormOpen(true);
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }
+
+  async function saveCar() {
+    if (savingRef.current || !formOpen || !mountedRef.current) return;
+    const payload = { make: draft.make.trim(), model: draft.model.trim(), year: draft.year.trim() };
+    const errors = validateDraft(payload);
+    setFieldErrors(errors);
+    setSaveError(null);
+    if (Object.keys(errors).length > 0) return;
+
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      const response = await createMyCar(payload);
+      if (!mountedRef.current) return;
+      if (!isCreatedCarResponse(response, ownerId)) {
+        setSaveError(`The server response could not be confirmed. ${uncertainSaveMessage}`);
+        return;
+      }
+      setFormOpen(false);
+      setDraft(emptyDraft);
+      setFieldErrors({});
+      setSaved(true);
+      refreshAfterCreate();
+    } catch (cause) {
+      if (!mountedRef.current) return;
+      if (cause instanceof ApiError && cause.status === 422) {
+        const errors = readFieldErrors(cause.body);
+        setFieldErrors(errors);
+        setSaveError(Object.keys(errors).length > 0
+          ? 'Please check the highlighted fields. The car could not be saved.'
+          : 'The car could not be saved. Please check the entered details.');
+      } else if (cause instanceof ApiError && cause.status === 401) {
+        setSaveError('Session expired. Please sign in again.');
+      } else if (cause instanceof ApiError && cause.status === 403) {
+        setSaveError('Not authorized. You do not have permission to add a car.');
+      } else {
+        setSaveError(`The car could not be confirmed as saved. ${uncertainSaveMessage}`);
+      }
+    } finally {
+      if (mountedRef.current) {
+        savingRef.current = false;
+        setIsSaving(false);
+      }
+    }
+  }
 
   const goBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -47,36 +192,113 @@ export default function MyCarsScreen() {
       <View style={[styles.appBar, { paddingTop: insets.top + spacing.sm }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={goBack}
-          style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+          accessibilityLabel={formOpen ? 'Cancel adding car' : 'Go back'}
+          accessibilityState={{ disabled: isSaving }}
+          disabled={isSaving}
+          onPress={formOpen ? closeForm : goBack}
+          style={({ pressed }) => [styles.iconButton, pressed && styles.pressed, isSaving && styles.disabled]}
         >
           <BackIcon color={colors.subtitle} size={22} />
         </Pressable>
         <Text accessibilityRole="header" style={styles.title}>My Cars</Text>
-        <View style={styles.iconButton} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add Car"
+          accessibilityState={{ disabled: formOpen || isSaving, expanded: formOpen }}
+          disabled={formOpen || isSaving}
+          onPress={openForm}
+          style={({ pressed }) => [styles.headerAction, pressed && styles.pressed, (formOpen || isSaving) && styles.disabled]}
+        >
+          <Text style={styles.actionText}>Add Car</Text>
+        </Pressable>
       </View>
 
       <FlatList
+        ref={listRef}
         data={cars}
         keyExtractor={car => String(car.id)}
         renderItem={({ item }) => <MyCarCard car={item} />}
         refreshing={isRefreshing}
         onRefresh={refresh}
         alwaysBounceVertical
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + spacing.xxl }]}
-        ListHeaderComponent={error === null ? null : (
-          <View style={styles.errorBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
-            <Text style={styles.noticeTitle}>
-              {error.status === 401
-                ? 'Session expired'
-                : error.status === 403
-                  ? 'Not authorized'
-                  : 'Cars could not be loaded'}
+        ListHeaderComponent={<>
+          {formOpen && (
+            <View style={styles.card}>
+              <Text accessibilityRole="header" style={styles.noticeTitle}>Add Car</Text>
+              {fields.map(field => (
+                <View key={field} style={styles.formField}>
+                  <Text style={styles.field}>{labels[field]} (required)</Text>
+                  <TextInput
+                    accessibilityLabel={`${labels[field]}, required${fieldErrors[field] ? `, ${fieldErrors[field]}` : ''}`}
+                    accessibilityState={{ disabled: isSaving }}
+                    editable={!isSaving}
+                    value={draft[field]}
+                    onChangeText={value => {
+                      if (savingRef.current) return;
+                      setDraft(current => ({ ...current, [field]: value }));
+                      setFieldErrors(current => ({ ...current, [field]: undefined }));
+                    }}
+                    keyboardType={field === 'year' ? 'number-pad' : 'default'}
+                    autoCorrect={false}
+                    placeholderTextColor={colors.placeholder}
+                    selectionColor={colors.navy}
+                    style={[styles.input, fieldErrors[field] && styles.invalidInput]}
+                  />
+                  {fieldErrors[field] && (
+                    <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.fieldError}>
+                      {fieldErrors[field]}
+                    </Text>
+                  )}
+                </View>
+              ))}
+              {saveError !== null && (
+                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.fieldError}>{saveError}</Text>
+              )}
+              <View style={styles.formActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={isSaving ? 'Saving car' : 'Save car'}
+                  accessibilityState={{ disabled: isSaving, busy: isSaving }}
+                  disabled={isSaving}
+                  onPress={() => { void saveCar(); }}
+                  style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, isSaving && styles.disabled]}
+                >
+                  {isSaving && <ActivityIndicator color={colors.surface} />}
+                  <Text style={styles.saveText}>{isSaving ? 'Saving…' : 'Save'}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Cancel adding car"
+                  accessibilityState={{ disabled: isSaving }}
+                  disabled={isSaving}
+                  onPress={closeForm}
+                  style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed, isSaving && styles.disabled]}
+                >
+                  <Text style={styles.actionText}>Cancel</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
+          {saved && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.savedMessage}>
+              Car added.
             </Text>
-            <ApiErrorRow message={error.message} onRetry={retry} />
-          </View>
-        )}
+          )}
+          {error !== null && (
+            <View style={styles.errorBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
+              <Text style={styles.noticeTitle}>
+                {error.status === 401
+                  ? 'Session expired'
+                  : error.status === 403
+                    ? 'Not authorized'
+                    : 'Cars could not be loaded'}
+              </Text>
+              <ApiErrorRow message={error.message} onRetry={retry} />
+            </View>
+          )}
+        </>}
         ListEmptyComponent={isLoading || isRefreshing ? (
           <View style={styles.stateBox} accessibilityRole="text" accessibilityLabel="Loading cars">
             <ActivityIndicator color={colors.primary} />
@@ -160,5 +382,71 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.subtitle,
     textAlign: 'center',
+  },
+  headerAction: {
+    minWidth: 64,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionText: {
+    ...typography.label,
+    color: colors.primary,
+  },
+  formField: {
+    gap: spacing.sm,
+  },
+  input: {
+    ...typography.body,
+    color: colors.fieldText,
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  invalidInput: {
+    borderColor: colors.error,
+  },
+  fieldError: {
+    ...typography.body,
+    color: colors.error,
+  },
+  formActions: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    flexWrap: 'wrap',
+  },
+  saveButton: {
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  saveText: {
+    ...typography.label,
+    color: colors.surface,
+  },
+  cancelButton: {
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: {
+    opacity: 0.5,
+  },
+  savedMessage: {
+    ...typography.body,
+    color: colors.successText,
+    marginBottom: spacing.md,
   },
 });

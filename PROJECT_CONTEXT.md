@@ -404,6 +404,53 @@ An explicit user decision outranks any document, including this one.
   review and explicit B5.7-B scope authorization after field/validation, Type/Status,
   defaults, cancel/back, success navigation and guaranteed list-refresh decisions.
   Add Car UI/final design, B5.7-B and B6 remain unstarted; prior history is preserved.
+- **B5.7-B functional Add Car (2026-11-29): IMPLEMENTED / STATIC VERIFIED;
+  AWAITING OWNER REVIEW AND MANUAL UAT.** `src/app/(app)/my-cars.tsx` adds one header
+  Add Car action and a local inline Make/Model/Year form. All fields are required after
+  trimming; Make/Model max 255 without a minimum; Year is four ASCII digits, 1900 through
+  current device year, sent as a string. Only trimmed make/model/year are posted through
+  existing createMyCar; Backend owns type/status/owner defaults. No API/Backend changes.
+  Save has a synchronous duplicate guard, pending feedback, disabled inputs/Cancel and
+  response envelope/car/owner validation. Idle Cancel/header back discard and close;
+  closed-form Back retains existing navigation. Confirmed success closes/resets, stays on
+  My Cars and reports Car added; GET failure remains a separate list error/Retry.
+  `src/hooks/use-my-cars.ts` adds refreshAfterCreate: one coalesced reload queued behind
+  pending GET and drained after settlement. Existing list state, refresh/Retry, retained
+  errors and session guards remain; layout-effect cleanup cancels the queue synchronously.
+  The local screen content remounts on authenticated session identity changes and guards
+  save completion on unmount. Draft/errors/success cannot carry into another session.
+  422 supported field errors are mapped safely; 401/403 use session/authorization messages;
+  unknown/network/malformed-response outcomes preserve draft and advise checking My Cars
+  before resubmitting. No automatic POST retry or optimistic record.
+  Focused ESLint passed; TypeScript reports only existing app-tabs.web.tsx(27,38) /explore
+  TS2322; diff check passed. Runtime NOT TESTED: no tests/build/UAT/API/data/token operations.
+  External report: `B5.7-B_FINAL_REPORT.md`. Changes remain unstaged/uncommitted; no push.
+  Next: owner review, then separately authorized manual UAT and Git closure. Final visual
+  My Cars design remains unapproved. B56-09 stays NOT VERIFIED; Delete/Edit/Details and B6
+  remain unstarted. Previous B5.7-A not-started wording is historical, superseded here.
+- **B5.7-C manual Add Car UAT / owner acceptance (executed 2026-11-29; accepted 2026-12-06):
+  COMPLETED — OWNER ACCEPTED WITH DOCUMENTED LIMITATION.** Focused Android Add Car UAT
+  against the guarded loopback `yamak_integration_test` context recorded **4 PASS / 0 FAIL /
+  1 NOT VERIFIED / 0 BLOCKED**; confirmed defects: none. TC-01 cancel/reopen PASS; TC-02
+  required/whitespace/invalid-year validation with zero creation POST PASS; TC-03 exactly one
+  UI-created car PASS; TC-04 pending/duplicate submission protection **NOT VERIFIED** because
+  delivery of a second touch while the first request was pending could not be conclusively
+  established — pending/disabled controls were observed, but this is an evidence limitation,
+  not a PASS and not a confirmed defect; TC-05 list refresh, ownership and server defaults
+  PASS. Preserved cleanup evidence (previously reported, not repeated): test car ID 3
+  physically removed; original zero-car baseline restored including soft-deleted records;
+  temporary token ID 47 revoked; existing tokens 41 and 42 preserved; test SecureStore
+  credentials cleared; application restarted unauthenticated; temporary test artifacts
+  removed; existing services and required environment infrastructure preserved. B56-09
+  remains NOT VERIFIED (unchanged). On 2026-12-06 the owner accepted B5.7-C as Completed —
+  Owner Accepted with Documented Limitation and authorized the final scoped four-file Git
+  closure: commit `feat(b5): add car creation flow with validation and refresh` pushed
+  non-force to the verified Expo `origin/main`; the closure commit SHA and publication
+  verification are recorded in the external B5.7-C closure report. No product code changed
+  during closure; Backend and Legacy repositories untouched; `src/app/register.tsx`
+  untouched; the external UAT report remains outside Git. Final visual My Cars design
+  remains unapproved; Delete/Edit/Details and B6 not started. Prior B5.7-B review-pending
+  wording is historical, superseded here.
 - **Dashboard request tracking** is required (channel, status, coordinates, lifecycle history) and
   is **NOT IMPLEMENTED**.
 - **Canonical create contract:** `POST /api/mobile/v1/requests` is the **only** canonical Mobile
