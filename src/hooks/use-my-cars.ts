@@ -11,7 +11,7 @@ export type UseMyCarsResult = {
   isEmpty: boolean;
   refresh: () => void;
   retry: () => void;
-  refreshAfterCreate: () => void;
+  refreshAfterMutation: () => void;
 };
 
 type CarsState = {
@@ -31,7 +31,7 @@ export function useMyCars(): UseMyCarsResult {
   const [state, setState] = useState<CarsState | null>(null);
   const requestRef = useRef<{
     sessionKey: string;
-    request: (mode: 'refresh' | 'retry' | 'post-create') => void;
+    request: (mode: 'refresh' | 'retry' | 'post-mutation') => void;
   } | null>(null);
 
   useLayoutEffect(() => {
@@ -41,7 +41,7 @@ export function useMyCars(): UseMyCarsResult {
 
     let active = true;
     let pending = false;
-    let postCreateQueued = false;
+    let postMutationQueued = false;
 
     const load = async () => {
       if (!active || pending) {
@@ -79,20 +79,20 @@ export function useMyCars(): UseMyCarsResult {
         }));
       } finally {
         pending = false;
-        if (active && postCreateQueued) {
-          postCreateQueued = false;
+        if (active && postMutationQueued) {
+          postMutationQueued = false;
           request('refresh');
         }
       }
     };
 
-    function request(mode: 'refresh' | 'retry' | 'post-create') {
+    function request(mode: 'refresh' | 'retry' | 'post-mutation') {
       if (!active || sessionKey === null) {
         return;
       }
       if (pending) {
-        if (mode === 'post-create') {
-          postCreateQueued = true;
+        if (mode === 'post-mutation') {
+          postMutationQueued = true;
         }
         return;
       }
@@ -116,16 +116,16 @@ export function useMyCars(): UseMyCarsResult {
     void load();
     return () => {
       active = false;
-      postCreateQueued = false;
+      postMutationQueued = false;
       requestRef.current = null;
     };
   }, [sessionKey]);
 
   const refresh = useCallback(() => requestRef.current?.request('refresh'), []);
   const retry = useCallback(() => requestRef.current?.request('retry'), []);
-  const refreshAfterCreate = useCallback(() => {
+  const refreshAfterMutation = useCallback(() => {
     if (requestRef.current?.sessionKey === sessionKey) {
-      requestRef.current.request('post-create');
+      requestRef.current.request('post-mutation');
     }
   }, [sessionKey]);
 
@@ -144,6 +144,6 @@ export function useMyCars(): UseMyCarsResult {
     isEmpty: current?.hasLoaded === true && !isLoading && !isRefreshing && error === null && cars.length === 0,
     refresh,
     retry,
-    refreshAfterCreate,
+    refreshAfterMutation,
   };
 }

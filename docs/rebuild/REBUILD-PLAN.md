@@ -1,5 +1,155 @@
 # Yamak rebuild plan
 
+## B5.8-C.0 — Source checkpoint disposition, 2026-12-06
+
+B5.8-A is **Completed — Owner Accepted at Source Level**. B5.8-B.1 through B5.8-B.5
+investigations are completed/documented; B.5 findings are finally accepted. Runtime UAT remains
+**BLOCKED / DEFERRED: DU-01–DU-08 all BLOCKED (0 PASS / 0 FAIL / 0 NOT VERIFIED / 8 BLOCKED)**.
+No confirmed product defect; runtime verification/acceptance and final feature acceptance are
+not established. Original B5.7-C acceptance remains valid within its documented scope, including
+TC-04 NOT VERIFIED; B56-09 remains NOT VERIFIED. No existing mechanism is established to satisfy
+all additional approved production-protection requirements. Environment investigations are closed
+until new concrete evidence becomes available; do not create B5.8-B.6 or restart discovery.
+Dedicated offline VM provisioning and optional fail-closed API configuration remain DEFERRED.
+
+B5.8-C.0 preserves the four existing B5.8-A source files and these two canonical documents in
+one scoped source-checkpoint commit on **feature/b5.8-delete-car**, based on main
+fc12b6fcf49c724ffddad1ede3575c7932e966a2. Only this development branch is authorized for a
+normal non-force push to the existing Expo origin. Main is preserved; no merge, PR, deployment
+or final publication/acceptance. **B5.8-C final closure/acceptance remains PENDING**; this checkpoint
+does not complete B5.8-C or the feature. Detailed historical evidence remains in workspace-root
+B5.8-B_MANUAL_UAT_REPORT.md (external to the Expo Git repository).
+
+Runtime UAT may resume only under a bounded task after concrete production-fallback/external
+egress protection is evidenced, with preserved local Backend/Metro connectivity, installed and
+loaded B5.8-A identity, effective loopback API URL, fresh actual HTTP-process database proof of
+yamak_integration_test, reconciled native test authentication, recorded relevant baseline and
+explicit task-owned fixture/token cleanup. Configuration or prior functional PASS alone is not
+isolation proof. No waiver or further environment work is authorized by this checkpoint.
+
+Owner delegation continues: routine technical decisions, bounded implementation, evidence-based
+acceptance, approved non-production verification, documentation and scoped Git closure may proceed
+through ChatGPT's reviewed task instructions without repetitive owner confirmation. Safety,
+production protection, data integrity and explicit task boundaries remain binding. Next: preserve
+this source checkpoint and STOP; await the next bounded project task. No runtime UAT or feature
+implementation in B5.8-C.0. Earlier checkpoint/next-step wording below is historical where superseded.
+
+## B5.8-B.5 accepted-environment comparison — 2026-12-06
+
+Comparison complete. **Recommendation: defer runtime acceptance because required protection
+cannot currently be established.** Original B5.7-C owner instructions recovered: actual app
+loopback target and actual HTTP/writer integration DB before writes; secure session/task-only
+cleanup. Accepted report proves those gates and 4 PASS/1 NOT VERIFIED, not whole-network denial.
+No B5.7-C requirement/evidence of universal production unreachability or IPv4/IPv6/native traffic
+exclusion found; do not retroactively impose later controls or withdraw historical acceptance.
+Original B5.8-B §2 explicitly requires fallback cannot be reached; B.2 ER-03 requires concrete
+pre-launch protection; B.3 adds full external/alternate-path IPv4/IPv6 coverage. These approved
+requirements remain in force. Current local config/router alone do not satisfy them; no sufficient
+non-VM reuse mechanism evidenced. B.4 design accepted, but VM provisioning and optional fail-closed
+configuration implementation DEFERRED; they are implementation choices, not mandated architecture.
+Historical captures removed per B5.7-C cleanup; current proof JSON overwritten by later service
+activity, not original PID21168 proof. Full reconstruction/source evidence and comparison matrix
+appended to workspace-root B5.8-B_MANUAL_UAT_REPORT.md. Next: retain deferred/BLOCKED acceptance
+until a concrete approved protection mechanism/evidence is supplied under a bounded task; no
+further environment investigation automatically. No HTTP/Android/DB/token/source/environment
+operation here; baseline accepted 0 cars/3 users/13 tokens, 48 revoked, not rechecked. B5.8-A
+source accepted; eight DU cases BLOCKED/no defect; B5.8-C unstarted; delegation/history retained.
+
+## B5.8-B.4 dedicated environment design — 2026-12-06
+
+Design complete; runtime acceptance remains deferred. B.3 accepted/closed, no repeated network
+investigation. Compare full offline VM versus fail-closed API mode: shared config permits
+production fallback/absolute URLs; current business API modules share http-client, but native
+images/Maps, browser intents and tooling bypass it. API-only protection cannot satisfy complete
+egress isolation. Recommend A alone: dedicated offline Windows VM containing emulator/ADB,
+Metro, guarded Backend and separate sanitized yamak_integration_test; no external VM adapter,
+proxy/tunnel/host-internet bridge during testing. No product source changes required. Requires
+administrator VM/acceleration feasibility, cached tools/APK/dependencies, approved sanitized DB
+provisioning and concrete network/restoration evidence; not established available. Source DB
+baseline remains accepted 0 cars/3 users/13 tokens (48 revoked), not queried or copied here.
+Future optional B scope: src/api/config.ts, http-client.ts only if needed, .env.example and
+08-environment-and-config.md; explicit test mode/exact loopback URL/final URL validation before
+auth dispatch, production behavior preserved. Not selected as isolation substitute; no code edit.
+Full source references, comparison, exact requirements and 10-step evidence workflow appended to
+workspace-root B5.8-B_MANUAL_UAT_REPORT.md. Next bounded task: administrator feasibility and
+concrete provisioning plan for one offline test VM; no repeated old firewall investigation.
+No provisioning/HTTP/Android/DB/token/build/test performed. Delegation and B5.8-A source acceptance
+preserved; eight DU cases BLOCKED/no defect, B5.8-C unstarted. No runtime readiness claim.
+
+## B5.8-B.3 isolation checkpoint — 2026-12-06
+
+**BLOCKED — ALTERNATIVE TEST ENVIRONMENT REQUIRED.** One bounded capability review; no network
+change or app launch/reconnect. Wi-Fi/mobile-only offline isolation insufficient: wlan0 AND
+eth0 have IPv4/IPv6 external routes; Ethernet control service unavailable. Supported per-package
+network deny discovered but requires shared disabled chain3 activation; complete pre-existing
+chain deny inventory/unrelated effects and app-UID loopback preservation unproven, so not applied.
+Host adapter/firewall-profile inspection denied. No previous iptables operation retried, root,
+escalation, broad firewall change or dependency/build/install. No protection installed/restoration
+needed. Reverse mappings 8000/8081 observed only; connectivity/runtime/session/HTTP-DB gates blocked.
+B5.8-B.2 accepted: token 48 revoked, baseline 0 cars/3 users/13 tokens IDs 22,23,26–29,36–42;
+no DB operation or repeated cleanup in B.3. No functional UAT; eight historical BLOCKED cases
+and no-defect finding unchanged; four B5.8-A source changes preserved. Full evidence and proposal
+in workspace-root B5.8-B_MANUAL_UAT_REPORT.md. Next bounded task: dedicated host-managed isolated
+Android environment with external IPv4/IPv6 deny, only local Backend/Metro forwarding, app-UID
+verification and exact restoration. This is a proposal requiring concrete infrastructure/setup
+scope; do not assume availability or launch present client. Delegation remains; B5.8-C unstarted.
+
+## Owner delegation policy and B5.8-B.2 recovery — 2026-12-06
+
+Owner delegates routine technical decisions, bounded implementation, evidence-based acceptance,
+approved non-production verification, documentation and scoped Git closure through ChatGPT's
+reviewed task instructions without repetitive owner approval. Safety, production protection,
+data integrity and task scope restrictions remain applicable. This recovery task expressly
+prohibits functional UAT and Git publication; delegation does not override those boundaries.
+
+ER-01–ER-06 approved. **PARTIALLY RECOVERED — REMAINING SAFETY GATES.** Exact token 48 identity,
+AppUser-4 synthetic account and guarded yamak_integration_test verified; only token 48 revoked
+at 17:39:48 UTC. Full other-token/car/user row comparisons unchanged; independent 17:39:58 read
+confirmed 0 cars / 3 users / 13 tokens, IDs 22,23,26,27,28,29,36,37,38,39,40,41,42.
+Production egress gate not established: Android shell unprivileged, no su, non-debuggable user
+image, iptables access denied; background netpolicy is insufficient. No rule/settings changed,
+so no restoration needed. No app launch/reconnect or SecureStore change; native cleanup,
+loaded B5.8-A/API and fresh correlated HTTP-process isolation remain unverified. Existing
+process/infrastructure/artifacts preserved; no rebuild requirement established or build/install.
+Full ER matrix/evidence in workspace-root B5.8-B_MANUAL_UAT_REPORT.md. Next: establish a concrete
+narrow production-egress facility before runtime/session recovery; report any required tooling
+scope expansion before changing environment. Do not repeat completed token revocation.
+B5.8-A source accepted; B5.8-B retains historical 8 BLOCKED/no defect; NOT READY for runtime UAT.
+B5.8-C unstarted; no functional UAT or Git closure. Earlier checkpoints remain history.
+
+## B5.8-B.1 reconciliation — 2026-12-06
+
+**PARTIALLY RECONCILED (read-only).** B5.8-A Completed — Owner Accepted at Source Level;
+B5.8-B remains BLOCKED, 8 BLOCKED cases, no confirmed product defect. Token 48 matches the
+existing B5.8-B issuer (AppUser 4/mobile/one hour), created 17:01:36 UTC, last used 17:16:04;
+captures support a prior Android attempt but no issuance/provisioning ACK conclusively links it.
+Disposability/native-session provenance unresolved. Guarded CLI baseline 17:32:01 UTC remains
+0 cars including deleted / 3 users / 14 tokens; complete older token baseline is unavailable,
+so token 48 is not proven the only difference. Production default remains in API config;
+.env loopback and historical serving proof do not establish current runtime/egress isolation.
+Installed dev package identity confirmed read-only; B5.8-A loaded bundle not verified; no rebuild
+requirement established. Exact artifact inventory and approval-only recovery scope appended to
+workspace-root B5.8-B_MANUAL_UAT_REPORT.md. All artifacts/tokens/session preserved. No HTTP,
+launch/UAT, DB/auth change, build/install or cleanup. Next: owner review conditional token-48 /
+matching-session recovery, reversible egress guard and fresh runtime/HTTP isolation verification
+scope before authorizing execution. B5.8-C/publication remains unstarted; prior limitations stand.
+
+## B5.8-B runtime UAT — 2026-12-06 (supersedes authorization-pending status)
+
+Owner accepted B5.8-A at source level and authorized controlled non-production B5.8-B UAT.
+Actual result: **BLOCKED — 0 PASS / 0 FAIL / 0 NOT VERIFIED / 8 BLOCKED**.
+Guarded CLI SELECT DATABASE() confirmed yamak_integration_test; current HTTP-process isolation,
+runtime API/fallback exclusion and native session were not established. Unexpected pre-existing
+mobile token 48 (AppUser 4, b58b-delete-car-uat-20261206) and B5.8-B_setup captures/tooling were
+found. No provenance or runtime PASS inferred. Global cars 0 including soft-deleted; users 3,
+tokens 14. This run created no fixture/token/session and made no DB mutation. Token 48, unknown
+native session and existing infrastructure/artifacts preserved; authentication cleanup unresolved.
+Full DU-01–DU-08 evidence: workspace-root B5.8-B_MANUAL_UAT_REPORT.md. No confirmed product defect.
+Next: owner reconcile prior activity/token/session provenance and exact cleanup/resume baseline,
+then repeat safety gate before UAT. No overall B5.8 acceptance/publication or B5.8-C.
+B5.7-C TC-04 and B56-09 remain NOT VERIFIED. Earlier status below is historical where superseded;
+DU-04 results must follow actual evidence, never an expected NOT VERIFIED prediction.
+
 ## 0. MASTER SOURCE OF TRUTH HIERARCHY
 
 > ⚠️ **Read this section first. When any two documents disagree, apply this order.**
@@ -46,10 +196,10 @@ current plan lives in this file (§5–§6) and in `PROJECT_CONTEXT.md`.
 ### 0.3 Current execution plan (single source of truth)
 
 - **Current roadmap:** `REBUILD-PLAN.md` §5 (Phase B feature numbering B1…B11).
-- **Single next step:** `REBUILD-PLAN.md` §6 (**B5.7 closed — owner accepted with documented
-  limitation; await the next owner-authorized scope**).
-  B5.7-C acceptance was recorded 2026-12-06 with TC-04 NOT VERIFIED; the B5.7 four-file closure
-  is committed and pushed non-force.
+- **Single next step:** `REBUILD-PLAN.md` §6 (**B5.8-C.0 source checkpoint, then STOP**).
+  B5.8-A is source accepted; B5.8-B runtime UAT remains deferred with eight BLOCKED cases.
+  B5.8-B.1–B.5 investigations are closed; VM and optional fail-closed configuration deferred.
+  B5.8-C final closure remains pending. B5.7 acceptance and TC-04/B56-09 limitations stand.
 - **Verified state:** `PROJECT_CONTEXT.md` (CURRENT MASTER STATUS).
 - **Task ledger:** `11-rebuild-backlog.md` (supporting).
 - **Historical order:** `12-rebuild-order.md` (non-current).
@@ -248,13 +398,55 @@ Not listed above is **not implemented**. Do not infer features from the legacy a
 | Phase | Status |
 |---|---|
 | **A** — Authenticated app shell (A1–A7) | ✅ **CLOSED** |
-| **B** — Core features | 🔄 **IN PROGRESS** — **B5.7 COMPLETED — OWNER ACCEPTED WITH DOCUMENTED LIMITATION (B56-09 remains NOT VERIFIED)** |
+| **B** — Core features | 🔄 **IN PROGRESS** — **B5.8-A source accepted; B5.8-C.0 source checkpoint; runtime UAT deferred (8 BLOCKED); B5.8-C final closure pending** |
 | **C–G** (old phase letters) | **SUPERSEDED** — replaced by the Phase B feature numbering in §5.2 (see §5.6) |
 
-#### Current checkpoint — 2026-12-06
+#### Historical checkpoint — 2026-12-06 (B5.8-A; superseded by B5.8-C.0)
 
-B5.7-C owner acceptance and final scoped Git closure. The 2026-11-29 checkpoint below is
-retained as history; this section wins where they conflict.
+B5.8 Delete Car analysis was owner-accepted on 2026-12-06 with all eight decisions DC-01…DC-08
+approved. B5.8-A (frontend-only implementation) is complete and source-level reviewed; runtime
+UAT has not been executed. The separate 2026-12-06 B5.7 closure checkpoint below is retained as
+history.
+
+| Scope | Current status |
+|---|---|
+| B5.1–B5.6 | Completed/accepted within their approved scopes; B56-09 remains NOT VERIFIED. |
+| B5.7 analysis / B5.7-A | Completed; API foundation pushed at `162454d31cb63f04f28dd634eaee789655a420bf`. |
+| B5.7-B Add Car implementation | Implemented / static verified; owner-accepted through B5.7-C. |
+| B5.7-C manual UAT (executed 2026-11-29) | Completed: 4 PASS / 0 FAIL / 1 NOT VERIFIED / 0 BLOCKED; no confirmed defect. |
+| B5.7 owner acceptance (2026-12-06) | Completed — Owner Accepted with Documented Limitation; Git closure authorized. |
+| B5.8 Delete Car analysis | Completed and owner-accepted 2026-12-06 (read-only; no Backend change). |
+| B5.8-A Delete Car implementation | **Implemented / static reviewed — awaiting owner review and runtime UAT.** |
+| B5.8-B runtime UAT | Not started (requires separate authorization). |
+| B5.8-C documentation / Git closure | Not started. |
+| Edit Car, Car Details, final My Cars design, B6 | Not started / design not approved. |
+
+Approved decisions: DC-01 reuse `DELETE /api/mobile/v1/user-cars/{id}` with no Backend change;
+DC-02 native `Alert.alert`; DC-03 trash-icon action; DC-04 neutral 404 + refresh; DC-05
+`Car deleted.`; DC-06 serialize Add/Save and Delete; DC-07 accept soft-delete retention with no
+in-app restore; DC-08 preserve the existing empty state.
+
+B5.8-A modified exactly four files: `src/api/user-cars.ts` (typed `DeleteMyCarResponse` +
+`deleteMyCar` over existing `apiDelete`), `src/api/index.ts` (barrel exports),
+`src/hooks/use-my-cars.ts` (`refreshAfterCreate` → `refreshAfterMutation`, behavior unchanged), and
+`src/app/(app)/my-cars.tsx` (accessible trash action, exact confirmation copy, shared synchronous
+mutation guard, truthful 401/403/404/network handling, success/neutral notices, post-delete
+coalesced refresh, confirmed-deleted filtering, and delete-specific pending states). Source-level
+review verifies the route/ID, no pre-confirmation or post-cancel request, Add/Delete serialization,
+and unchanged Add Car validation. `git diff --check` passes; only the four authorized files differ.
+
+Runtime verification remains outstanding: no build, lint, automated test, HTTP request, database
+access or UAT was performed. B5.8-B must cover DU-01 confirmation gating, DU-02 confirmed delete,
+DU-03 last-car empty state, DU-04 pending/duplicate protection (likely NOT VERIFIED, matching the
+B5.7-C TC-04 evidence limitation), DU-05 stale/404 handling, DU-06 refresh-failure separation,
+DU-07 Add Car regression, and DU-08 accessibility. B5.7-C TC-04 remains NOT VERIFIED; B56-09
+remains NOT VERIFIED. The final visual My Cars design remains unapproved; Edit/Details and B6 are
+not started. Git publication is deferred to B5.8-C.
+
+#### Historical checkpoint — 2026-12-06 (B5.7 closure; superseded by B5.8-A)
+
+B5.7-C owner acceptance and final scoped Git closure (historical record). The 2026-11-29 checkpoint
+below is retained as history.
 
 | Scope | Current status |
 |---|---|
@@ -1081,21 +1273,34 @@ not a process break.
 ---
 
 ## 6. CURRENT NEXT STEP — exactly one
+**NEXT = Preserve B5.8-C.0 on feature/b5.8-delete-car, then STOP.**
+B5.8-A is source accepted only; runtime UAT remains deferred/eight BLOCKED. B5.8-B.5 findings
+are accepted and environment investigations closed until new concrete evidence. No B5.8-B.6.
+Dedicated VM and optional fail-closed configuration remain deferred. B5.8-C final acceptance
+is pending. The checkpoint authorizes only the scoped development commit/push, never main merge,
+PR, deployment or subsequent feature work. Runtime resumption prerequisites are recorded in the
+B5.8-C.0 disposition above; none is waived. Owner delegation and historical limitations stand.
 
-**NEXT = Await the next owner-authorized scope.**
+### 6.0 Historical B5.8-A next step — superseded by B5.8-C.0
 
-B5.7 is closed: B5.7-C manual UAT was owner-accepted on 2026-12-06 as Completed — Owner
-Accepted with Documented Limitation (4 PASS / 0 FAIL / 1 NOT VERIFIED / 0 BLOCKED). TC-04
-remains NOT VERIFIED and there is no confirmed defect; B56-09 remains NOT VERIFIED. The
-four-file B5.7 closure is committed as `feat(b5): add car creation flow with validation and
-refresh` and pushed non-force to `origin/main`. Do not start Delete Car, Edit Car, Car
-Details, final My Cars design work or B6 without explicit owner authorization.
+**NEXT = Owner review of the B5.8-A Delete Car diff, then separately authorized B5.8-B runtime UAT.**
+
+The B5.8 Delete Car analysis was owner-accepted on 2026-12-06 and all eight decisions
+DC-01…DC-08 were approved. B5.8-A (frontend-only) is implemented and source-level reviewed in
+exactly four files; runtime behavior has NOT been executed. The four B5.8-A files are
+`src/api/user-cars.ts`, `src/api/index.ts`, `src/hooks/use-my-cars.ts` and
+`src/app/(app)/my-cars.tsx`. The owner must review that diff before any B5.8-B runtime UAT is
+authorized. B5.8-B must cover DU-01…DU-08; DU-04 (pending/duplicate protection) is expected to be
+NOT VERIFIED for the same evidence reason as B5.7-C TC-04. Git publication is deferred to
+B5.8-C. B5.7 remains Completed — Owner Accepted with Documented Limitation (TC-04 NOT VERIFIED);
+B56-09 remains NOT VERIFIED. Edit Car, Car Details, the final My Cars design and B6 are not
+started and must not begin without explicit owner authorization.
 
 ### 6.1 Historical next-step wording — superseded, not an execution instruction
 
-The B2.5B checkpoint below is retained as history only. Current sequencing is the B5.7
-closure above, followed by the next owner-authorized scope; the historical priority claim
-below has no current authority.
+The B2.5B checkpoint below is retained as history only. Current sequencing is the B5.8-A owner
+review above, followed by B5.8-B runtime UAT; the historical priority claim below has no current
+authority.
 
 > ## ⬅️ **NEXT = B2.5B — Backend Request Model Extension**
 >

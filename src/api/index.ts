@@ -30,9 +30,11 @@ export {
 } from './profile';
 export {
   createMyCar,
+  deleteMyCar,
   getMyCars,
   type CreateMyCarRequest,
   type CreateMyCarResponse,
+  type DeleteMyCarResponse,
   type MyCar,
   type MyCarsResponse,
 } from './user-cars';

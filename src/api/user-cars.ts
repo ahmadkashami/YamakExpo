@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './http-client';
+import { apiDelete, apiGet, apiPost } from './http-client';
 
 export type MyCar = {
   id: number;
@@ -35,6 +35,13 @@ export type CreateMyCarResponse = {
   errors: null;
 };
 
+export type DeleteMyCarResponse = {
+  success: true;
+  message: string;
+  data: MyCar;
+  errors: null;
+};
+
 /** Authenticated GET /api/mobile/v1/user-cars; data is an array, not a paged list. */
 export function getMyCars(): Promise<MyCarsResponse> {
   return apiGet<MyCarsResponse>('user-cars');
@@ -43,4 +50,9 @@ export function getMyCars(): Promise<MyCarsResponse> {
 /** Authenticated POST /api/mobile/v1/user-cars; omitted fields retain server defaults. */
 export function createMyCar(payload: CreateMyCarRequest): Promise<CreateMyCarResponse> {
   return apiPost<CreateMyCarResponse, CreateMyCarRequest>('user-cars', payload);
+}
+
+/** Authenticated DELETE /api/mobile/v1/user-cars/{id}; no request body or owner field. */
+export function deleteMyCar(id: number): Promise<DeleteMyCarResponse> {
+  return apiDelete<DeleteMyCarResponse>(`user-cars/${id}`);
 }
