@@ -1768,3 +1768,23 @@ Accepted evidence retained, no rerun: Backend26/26 tests/361 assertions/0 failur
 Protected refs verified at code publication: Backend main a701af080f745928475f724d91f660239fbdba97; Expo main fc12b6fcf49c724ffddad1ede3575c7932e966a2; Delete checkpoint15ffaf67f62b8e48e156c1dce07cdbe7dd5a940c. Legacy main248da863e15c0ed24e28a5ad57e7dc4963953c90 unchanged. No merge/rebase/cherry-pick/force push or local-only deletion.
 
 Final acceptance prerequisites remain separately authorized Android runtime UAT with required integration safety gates, resolution/explicit acceptance of static-tool limitations and owner final feature acceptance. No runtime/production status inferred from source publication. Existing Notion card/six statuses retained; ChatGPT manages task updates. STOP after final publication receipt; do not proceed to deployment or UAT.
+## Owner-authorized main integration — B5.9 (2026-12-12)
+
+The owner explicitly authorizes integrating the accepted Edit Car and permanent environment infrastructure directly into main in BOTH repositories. This supersedes the earlier feature-only publication/no-main-merge restriction for this operation. It does not authorize production deployment/migration, Android UAT or final runtime acceptance.
+
+Pre-merge review after fetching BOTH verified GitHub remotes: both feature working trees/indexes clean, no tracked/untracked/staged surprises; Backend local/remote main a701af080f745928475f724d91f660239fbdba97, Expo local/remote main fc12b6fcf49c724ffddad1ede3575c7932e966a2. Both mains are ancestors of the accepted feature tips and can integrate fast-forward-only without conflicts/divergence. Delete checkpoint is NOT an ancestor of B5.9. No main published before both repository checks passed.
+
+Existing accepted commits are reused, not duplicated:
+- Backend923f987140ff834a7b0782a9d0bf36bf06797efa — chore(test): establish reusable guarded testing environment.
+- Backend24285241a3909f5134cb073cc723f75ad9def9a0 — feat(b5): implement and validate car editing API.
+- Expo6189c2b88b9971ec6ce8535467c21fd803940db9 — chore(env): configure reusable Expo integration environment.
+- Expo7a1b0d55e366cda6db7bb7b58e96222a27e34ec3 — feat(b5): implement edit car flow.
+- Expocf61e7770222e576ecc714e3dbd8cbd26d9fae77 — docs(b5): record source checkpoint publication.
+
+A documentation-only feature-branch followup records this authorization before switching to main. The same commit will be fast-forwarded into Expo main; immutable final documentation/main SHA and independently verified GitHub main receipts are recorded in the workspace-local environment plan, analysis and B5.9_MAIN_INTEGRATION_REPORT.md after publication. Git main identifies this documentation commit without a self-referential content hash. Backend main target is24285241a3909f5134cb073cc723f75ad9def9a0. No code/test/build/environment changes are needed.
+
+Security scope remains the reviewed Backend25/Expo14 allowlist: actual .env/secrets/baseline/locks/identity/dumps/raw logs/temp/vendor/node_modules excluded. This followup stages ONLY PROJECT_CONTEXT.md and docs/rebuild/REBUILD-PLAN.md, reviewed for sensitive content. Local approved baseline and environment preserved; no database operations. Root reports/identity/full diagnostic evidence stay local-only; published repository docs stay sanitized. Accepted explicit Windows guard paths/portability limits are preserved, not redesigned.
+
+Acceptance reused without reruns: Backend26/26 tests,361 assertions,zero failures/errors/risky; Expo source compatibility accepted/no B5.9 TypeScript diagnostics. Pre-existing /explore TS2322 and missing ESLint config remain documented, Windows batch filter quoting limitation retained. Android UAT is deferred (EU-01–EU-13 Not Run); ENV-04.5-B independently BLOCKED; B5.8 eight BLOCKED. Future authorized features reuse the permanent environment and automatic execution-time safety checks, without per-feature provisioning/enrollment/acceptance.
+
+Only owner-approved main fast-forwards/non-force pushes are authorized here. Preserve both feature branches, B5.8 Delete checkpoint15ffaf67f62b8e48e156c1dce07cdbe7dd5a940c and Legacy248da863e15c0ed24e28a5ad57e7dc4963953c90. No B5.8 merge, feature deletion, rebase/cherry-pick, force push or bypassing branch protection. Successful source integration is distinct from final runtime acceptance; runtime work requires separate authorization. ChatGPT manages existing Notion workflow/status updates. STOP after verified integration report.
