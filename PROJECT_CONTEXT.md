@@ -1,4 +1,89 @@
-﻿# Project Context
+# Project Context
+
+## B5.9-C.1 — Backend validation safety preflight, 2026-12-06
+
+**READY FOR GUARDED BACKEND TEST EXECUTION** means a viable bounded procedure with mandatory
+execution-time gates, NOT tests executed, actual DB availability verified, Android readiness or
+execution authorization in this task. B5.9-A and B5.9-B are accepted at source level;16 Backend
+update tests plus route assertions remain NOT RUN. EC/EF contracts and uncommitted source preserved.
+
+Existing phpunit.xml forces testing/mysql/127.0.0.1:3306/yamak_test_disposable, empty URL/socket,
+array mail/cache/session and sync queue. DatabaseSafety checks raw/effective/named/resolved
+configuration, rejects integration/production MySQL targets; testing SafeDatabaseManager checks
+before PDO construction; TestCase checks before RefreshDatabase. Guard also permits specific SQLite
+strategies elsewhere; this proposed run positively requires mysql. No DB connection performed here.
+RefreshDatabase WILL migrate:fresh (all migrations/drop tables), then per-test transaction rollback;
+schema/catalog migration writes remain after tests. Target must already exist, be exclusively
+approved disposable, and same-PHP-process SELECT DATABASE() must prove exact target before tests.
+No cached config file observed; bootstrap would unlink one if present, so stop if it appears.
+Mail=array is guarded; sync queue is not a fake. No scoped car/migration integration dispatch found;
+future process must pin/verify local logging/storage/broadcast defaults and stop on new outbound work.
+Full guard evidence, side effects and exact gated commands in external B5.9_EDIT_CAR_ANALYSIS.md.
+
+**New source-confirmed defect, not runtime reproduced:** API SetLocale middleware merges _locale
+into input; UserCarController::update rejects all request->all() keys outside make/model/year.
+Valid owned-car PATCH therefore encounters unsupported _locale/422 through normal middleware.
+This was missed in the previous source review. Historical source acceptance is preserved, but
+correctness now requires targeted correction/review; do not disable middleware or accept arbitrary
+client keys to get tests green. Test-environment safety readiness is separate from this defect.
+Next bounded task: correct internal-locale versus client allowlist handling under reviewed scope,
+then separately authorize guarded focused execution/destructive disposable-DB use. No open-ended
+environment investigation. No product edits/tests/PHP bootstrap/DB/HTTP/Android/firewall operations
+in C.1; only documentation changed. Eight source hashes captured/preserved and Git diff checked.
+
+B5.8 eight DU cases BLOCKED; B5.9 Android UAT NOT RUN/deferred under unchanged safety gates.
+Main/Delete checkpoints and Backend/Legacy state preserved; no Git publication. Owner delegation
+and existing TC-04/B56-09 limitations remain binding. Earlier next-step wording is historical where
+superseded; do not start runtime UAT automatically.
+
+## B5.9-B — Independent Expo Edit Car implementation, 2026-12-06
+
+**IMPLEMENTED / SOURCE REVIEWED; runtime and automated validation NOT RUN; not published or
+runtime accepted.** B5.9-A Backend is accepted at source level. Backend feature/b5.9-edit-car
+HEAD a701af080f745928475f724d91f660239fbdba97 retains four uncommitted paths: routes/api_mobile.php,
+app/Http/Controllers/Api/Mobile/UserCarController.php, tests/Feature/ApiRouteRegistrationTest.php,
+and new tests/Feature/MobileUserCarUpdateTest.php (16 methods plus route assertions; NOT RUN).
+Existing guarded PHPUnit target is yamak_test_disposable, never yamak_integration_test.
+
+Accepted PATCH /api/mobile/v1/user-cars/{userCar}: AppUser-owned nondeleted lookup before validation;
+only make/model/year optional nullable strings max255/255/20, no Backend calendar restriction.
+Omitted fields preserved; identical values200/no save/updated_at change; empty or unsupported/protected
+fields422. Standard resource/envelope and401/403/404/422 errors; no schema/duplicate-rule change.
+
+Expo feature/b5.9-edit-car created from accepted main fc12b6fcf49c724ffddad1ede3575c7932e966a2,
+NOT Delete checkpoint15ffaf67f62b8e48e156c1dce07cdbe7dd5a940c. Main and Delete remain preserved.
+Four source paths: src/api/user-cars.ts typed updateMyCar/apiPatch + barrel src/api/index.ts;
+src/hooks/use-my-cars.ts refreshAfterMutation with post-confirmation row reconciliation and
+pre-confirmation-GET protection; src/app/(app)/my-cars.tsx independent accessible pencil and one
+shared Add/Edit form. EF-01–EF-15 approved: snapshot raw selected values, Edit Car/Save Changes,
+changed fields only, untouched null/empty/legacy raw values omitted; intentional clear sends null.
+No-op disables/rechecks Save; Edit optional/max255/255/20 only, year stays string. Add's required,
+max255/four-digit1900–device-year behavior preserved. One synchronous save guard serializes Add/Edit;
+finally releases even on unmount; session-key/mounted checks retained. Selected response ID/owner
+validated before Car updated.;404 neutral/close editor/refresh, no automatic PATCH retry. Confirmed
+success and later GET error remain separate with Retry; no optimistic update or Delete code.
+
+Source review and git diff --check passed; tests/lint/typecheck/build/HTTP/DB/Android and runtime accessibility NOT RUN.
+EU-01–EU-13 pending: Edit tests must cover unchanged null/empty/padded values, intentional null
+clears, no-op/reverts and arbitrary year strings<=20; Add-only required/calendar policy is not an
+Edit criterion. EU-04/09 add confirmed-update/preexisting-GET/failed-refresh/recovery evidence.
+EU-05 duplicate delivery and EU-12 reader behavior need actual observation; EU-13 future Delete
+integration only. Full EF matrix/evidence: workspace-root B5.9_EDIT_CAR_ANALYSIS.md B5.9-B section.
+
+B5.8-C.0 source checkpoint accepted/pushed on preserved Delete branch; B5.8-A source accepted only,
+B5.8-C final acceptance pending; eight DU cases BLOCKED/no confirmed defect. B5.8-B.1–B.5 closed;
+environment investigation closed until concrete new evidence, VM/fail-closed configuration deferred.
+Runtime safety gates remain binding: production/fallback/external isolation, local connectivity,
+loaded code/API identity, fresh HTTP-process yamak_integration_test proof, matching auth/baseline and
+task-owned cleanup before any authorized UAT. Token48 previously revoked; last accepted integration
+baseline0 cars/3 users/13 tokens not queried. B5.7 acceptance/TC-04 and B56-09 limitations unchanged.
+
+Owner delegation: routine decisions, bounded implementation, evidence-based acceptance, approved
+non-production verification, documentation and scoped Git closure may proceed through reviewed task
+instructions without repetitive approval; explicit safety/scope restrictions remain. This task has
+no Git publication or runtime authority. Next: review B5.9-B source before separately authorized
+validation/source checkpoint; no automatic environment work, runtime UAT, Delete integration or B6.
+Earlier statuses/next steps below are historical where superseded by this checkpoint.
 
 ## Project Name
 YamakExpoNew
@@ -4600,3 +4685,485 @@ remains **PROPOSED / NOT APPROVED**; the Save button uses the existing theme and
   migration, token rotation or dependency change was performed.
 - No runtime PASS is claimed. `src/app/register.tsx` and all unrelated files were left untouched.
 - Authoritative report: workspace-root `B4.4_FINAL_REPORT.md` (outside this repository, not staged).
+
+
+## B5.9 Edit Car - A.1 locale/allowlist correction (2026-12-08, source-only)
+
+- B5.9-C.1 procedure-readiness preflight found source-confirmed EC-BUG-01: `SetLocale` injected `_locale` into request input (`merge`) while `UserCarController::update()` rejected any `$request->all()` key outside `make|model|year`, so a valid PATCH through real `api` middleware could return 422. Earlier B5.9 source acceptance was therefore incomplete on middleware/input-provenance interaction.
+- B5.9-A.1 corrected this narrowly (backend only): `SetLocale` now stores locale as trusted request attribute `locale` (no input merge; `App::setLocale()` unchanged). `UserCarController::update()` now validates JSON body payload only (`$request->json()->all()`, array-guarded) against the same strict allowlist/empty-payload/rules; query/transport params and request attributes are not treated as editable car fields. Client-supplied `_locale` in JSON body is rejected as unsupported (422).
+- Rejected unsafe shortcuts: adding `_locale` to allowlist, silently ignoring arbitrary unsupported keys, removing strict allowlist, mass assignment, or broad middleware redesign. Reviewed consumers (`OnboardingController` uses `App::getLocale()`; Dashboard State/City bulk controllers only defensively unset `_locale`) remain compatible; no app/test/route input consumer of `_locale` found.
+- Regression test sources added in `yamak-backend/tests/Feature/MobileUserCarUpdateTest.php` (NOT RUN): LR-01 valid PATCH through real SetLocale middleware (`?lang=ar` / `Accept-Language`), LR-02 client-supplied `_locale` rejected with no mutation, LR-05 empty payload rejected with locale middleware active. LR-03/04/06/07/08 covered by existing update/ownership/locale/no-op/compatibility tests.
+- Evidence (source only): backend `git diff --check` PASS; no PHPUnit/lint/build/HTTP/DB/runtime execution. Backend `feature/b5.9-edit-car` @ `a701af080f745928475f724d91f660239fbdba97` dirty (A.1 touched `SetLocale.php`, `UserCarController.php`, `MobileUserCarUpdateTest.php`; pre-existing uncommitted B5.9 files `routes/api_mobile.php`, `ApiRouteRegistrationTest.php` untouched). Expo `feature/b5.9-edit-car` @ `fc12b6fcf49c724ffddad1ede3575c7932e966a2` dirty; all four Expo product-source hashes unchanged (`index.ts` f18b036..., `user-cars.ts` da8e27c..., `my-cars.tsx` 4c8a020..., `use-my-cars.ts` 3674fd9...).
+- Status: B5.9-A.1 implemented / awaiting source review. B5.9 runtime acceptance remains blocked pending C.2 source review and separately authorized guarded disposable-DB PHPUnit execution. B5.8 Android 8 BLOCKED cases and B5.9 Android EU-01..EU-13 remain Not Run / deferred. DB/prod safety and no-migration rules unchanged.
+
+
+## B5.9-C.2 guarded backend focused tests (2026-12-08, BLOCKED)
+
+- B5.9-C.2 pre-execution source review confirmed A.1 correction is present (`SetLocale` attribute-only locale; `UserCarController::update()` validates JSON body only with same `make|model|year` allowlist/empty-payload/no-op/ownership behavior). JSON-body vs query-string: only JSON body is validated/mutated; query params cannot mutate car fields; non-JSON/empty body decodes to empty payload and is rejected (422) consistent with JSON PATCH contract. No material contract inconsistency found.
+- Guarded execution was attempted with the C.1 inline runner (process-local forced testing env, bootstrap/safety/manager/service-config checks, actual PDO `SELECT DATABASE()` identity proof before PHPUnit). **BLOCKED before tests started**: `SQLSTATE[HY000] [1049] Unknown database 'yamak_test_disposable'` (exit 1). No migrate:fresh, no tests, no DB mutation/cleanup.
+- Groups A/B/C NOT RUN (A expected 19 methods, B 2 route assertions, C 5 ownership methods by source count). EC-BUG-01 remains source-fixed but not runtime-verified. No integration/production DB access.
+- Source hashes unchanged post-attempt (backend A.1 files + Expo 4 product sources same). Status: **BLOCKED — safety/execution prerequisite not established** (`yamak_test_disposable` missing/unverifiable). Next bounded task: separately authorized disposable-DB preparation/confirmation on local 127.0.0.1:3306, then rerun C.2 guarded groups A/B/C.
+
+
+## ENV-01 permanent environment configuration (2026-12-08, analysis only)
+
+- Owner directive: permanent YAMAK env config required. Fixed integration/functional DB = `yamak_integration_test`. Multiple env files, centralized selection, DB safety in code, reusable commands, permanent docs. Stop per-feature DB/env discovery.
+- B5.9-C.2.1 cancelled before execution as a task. Transparency: prior C.2.1 attempt already created empty local `yamak_test_disposable` (127.0.0.1:3306, utf8mb4/utf8mb4_unicode_ci, 0 tables) after identity checks; no schema/migrations/fixtures/data; no other DB touched; no PHPUnit. Treat as permanent reusable automated-test disposable DB exception (not per-task), pending ENV-02 codification.
+- ENV-01 completed (docs only). See `D:\AALYASSIN\Projects\work\YamakProject\YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md`. Recommendation: `yamak_integration_test` fixed for integration/manual UAT only (never destructive RefreshDatabase); `yamak_test_disposable` fixed reusable automated-test DB for guarded PHPUnit/RefreshDatabase; centralize via DatabaseSafety/policy + reusable commands + fail-closed Expo integration config.
+- B5.9-C.2 deferred until ENV-02/ENV-03 implemented and guarded path re-confirmed. B5.8 8 BLOCKED and B5.9 Android EU-01..EU-13 remain Not Run. No product source/env file/DB config changed by ENV-01.
+
+
+## ENV-02 backend permanent environment implementation (2026-12-08, source-only)
+
+- ENV-02 implemented in backend (no runtime verification): fixed policy `yamak_integration_test` for local/integration/manual UAT (non-destructive) and `yamak_test_disposable` for automated PHPUnit/RefreshDatabase only (permanent reusable exception; existing empty DB retained). No per-feature DB creation/selection.
+- Added sanitized templates `.env.example`, `.env.integration.example`, `.env.testing.example`, `.env.production.example`; prepared local ignored `.env.integration`/`.env.testing`; updated backend `.gitignore` to ignore real `.env.*` and allow templates.
+- Centralized safety in `App\Support\DatabaseSafety` (fixed targets, integration gate, destructive schema command gate, production-like rejection, fail-closed). `AppServiceProvider` enforces integration/local config guard and blocks destructive schema commands; `SafeDatabaseManager` unchanged. Added `yamak:env-check` (sanitized) and composer commands `env:check`, `serve:integration`, `test:guarded`.
+- `serve:integration` verifies fixed `.env.integration`/policy then starts guarded local artisan serve (`127.0.0.1:8000`, `--env=integration`). `test:guarded` applies C.1/C.2-style gates including actual `SELECT DATABASE()` identity before PHPUnit; no DB creation/fallback.
+- Source checks only: PHP lint pass for changed files, `git diff --check` pass. No DB connections/mutations, no migrations, no PHPUnit, no server start. B5.9 product/test source hashes unchanged. B5.9-C.2 remains deferred pending explicitly authorized guarded rerun under permanent policy. B5.8 8 BLOCKED / B5.9 EU-01..EU-13 unchanged.
+
+
+## ENV-03 Expo permanent environment implementation (2026-12-08, source-only)
+
+- Expo env infrastructure implemented (no runtime verification): explicit `EXPO_PUBLIC_APP_ENV` (`development|integration|test|production`) + fixed approved API targets. Integration/dev/test => `http://127.0.0.1:8000/api/mobile/v1/` only; production => `https://yamak-kw.com/api/mobile/v1/` only. Missing/unknown/unsafe/malformed config fails closed; no silent production fallback.
+- `src/api/config.ts` is single env/API authority; `buildApiUrl` blocks absolute/out-of-scope destinations. `npm run start:integration` explicitly loads `.env.integration` and rejects inherited conflicting EXPO_PUBLIC overrides; `npm run env:check` is sanitized/no-network.
+- Added templates `.env.integration.example`/`.env.production.example`, updated `.env.example`/`.gitignore`; local `.env.integration` prepared; local `.env` kept but now explicitly `EXPO_PUBLIC_APP_ENV=development`.
+- Expo SDK 57 auto-loads `.env`, `.env.local`, `.env.<NODE_ENV>[.local]` only; `.env.integration` is not auto-loaded, so integration uses explicit script.
+- Boundary: API guard != full Android network isolation. ENV-R01/R02/R03 reserved for ENV-04. B5.9 source hashes unchanged; B5.9-C.2/EU-01..EU-13 still deferred.
+
+
+
+## ENV-04.3 guarded environment acceptance (2026-12-08)
+BLOCKED — safety prerequisites not established. `composer env:check` + Expo env checks passed (config/dotenv only). No runtime DB identity / guarded server / PHPUnit. Port 8000 occupied by unrelated php process. Defects confirmed: ENV-R01 marker-bypass lock trust; ENV-R02 stale reconnect verification cache. Also bootstrap deleted config cache; npx launcher not no-download-safe.
+
+## ENV-04.4 final safety corrections (2026-12-08, source/offline)
+Completed source/offline corrections: removed lock marker trust, same-process PHPUnit execution under flock, `--verify-only` guarded entry, bootstrap/launcher cache fail-closed (no auto-delete), PDO-id-based DB identity verification with reconnect-state reset attempt, local Expo CLI direct execution (no npx). Offline checks PASS (syntax, verify-only, cache fail-closed, lock contention). Runtime acceptance still pending (ENV-04.5-A/5-B).
+
+## ENV-04.1 permanent environment verification (2026-12-08, offline/source-only)
+
+- Verification only (no fixes). No DB/server/Metro/HTTP/Android/build/config-cache clear.
+- ENV-R01 FAIL: `yamak-test-guarded.php` has no enforceable mutual-exclusion lock for fixed `yamak_test_disposable`.
+- ENV-R02 SOURCE VERIFIED / runtime NOT VERIFIED: integration launcher + boot guard are config-level; no actual HTTP request-process DB identity proof.
+- ENV-R03 SOURCE VERIFIED with risk: integration launcher auto-clears config cache in shared dir (not fail-closed).
+- ENV-R04 PASS (offline) with minor defects: `env:check --env=integration` exit 0 PASS; `env:check --env=development` exit 1 because `.env.development` missing while local `.env` is development+approved local API. Synthetic bad cases fail-closed. Defect: env-check trusts requested env over file APP_ENV / no inherited conflict check.
+- ENV-R05 PASS with defect: `buildApiUrl()` blocks traversal/out-of-scope/prod/external/schemes; accepts absolute same-origin URL containing credentials.
+- ENV-R06 SOURCE VERIFIED: explicit production selection only, no silent fallback.
+- Next: ENV-04.2 targeted corrections, then ENV-04.3 guarded runtime verification. B5.9-C.2/EU-01..EU-13 still deferred.
+
+## ENV-04.5-A current acceptance / handoff — 2026-12-12
+
+**CORRECTION REQUIRED — CONFIRMED INFRASTRUCTURE DEFECT. B5.9-C.2 remains BLOCKED and cannot safely resume.** ENV-04.4 source acceptance and previous actual contention/cache checks are preserved.
+
+Actual `composer test:guarded -- --verify-only` passed, exit 0: testing target yamak_test_disposable, pre-bootstrap gate passed, lock acquired PID [local-only], phpunit_started=false, actual_database=not-checked, table_count=null. Selected cache path passed refusal check; no cache deletion. Local Composer Git ownership warning did not prevent successful script execution; no global Git config changed.
+
+Safety preflight confirmed ENV-045A-01: launcher:54 and tests/bootstrap.php:36 use sys_get_temp_dir(), allowing supported PHP temp-directory overrides to select independent lock files for the same DB. Offline `php -r 'echo sys_get_temp_dir(), PHP_EOL;'` and `php -d sys_temp_dir=D:/AALYASSIN/Projects/work/YamakProject -r 'echo sys_get_temp_dir(), PHP_EOL;'` both exited 0 and returned different directories. No alternate lock file created. Same-process ownership and inherited-marker fixes remain source verified, but stable lock identity fails. Parallel/process-isolation runtime enforcement remains unverified.
+
+ENV-045A-02 limitation: --verify-db uses raw PDO, does not bootstrap effective Laravel configuration/SafeDatabaseManager, and does not query server identity. Per mandatory safety STOP, `composer test:guarded -- --verify-only --verify-db` was NOT RUN (no exit code). No DB/server identity or table count observed. No database connection/mutation, PHPUnit, migration, fixtures, external network, HTTP, server/Expo/Android startup, source edit or Git publication.
+
+AT results: AT-01 SOURCE VERIFIED; AT-02 FAIL; AT-03 PASS (accepted same-path contention evidence); AT-04 SOURCE VERIFIED; AT-05 PASS (accepted cache evidence); AT-06 BLOCKED; AT-07 BLOCKED; AT-08 BLOCKED; AT-09 NOT VERIFIED; AT-10 PASS; AT-11 PASS (no DB access, actual contents unverified); AT-12 BLOCKED. Safe mail/cache/session/queue/filesystem/broadcast/Telescope settings are launcher intentions, not verified effective Laravel service configuration or full network isolation.
+
+Nine feature/test source files plus seven infrastructure files have matching before/after SHA-256; full hashes, sanitized output, acceptance matrix, evidence boundaries and preserved branch/main/Legacy/Delete refs are in workspace-root YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md, ENV-04.5-A section. Existing source changes preserved.
+
+Current state: B5.8 eight BLOCKED; B5.9 Backend 26 planned/zero executed; Android EU-01–EU-13 Not Run; ENV-04.5-B independently BLOCKED. Notion workflow and six approved statuses unchanged; ChatGPT manages related cards, no network updates performed here. Next bounded action: separately authorize infrastructure correction and renewed acceptance; repeat actual execution-time gates before any later destructive testing. STOP; no automatic B5.9-C.2.
+## ENV-04.6 current state / handoff — 2026-12-12
+
+**IMPLEMENTED / OFFLINE VALIDATED; ENV-04.5-A retry and B5.9-C.2 remain BLOCKED pending approved server enrollment.** Historical ENV-04.5-A failed safety acceptance and accepted ENV-04.4 evidence are preserved, not replaced with a runtime pass.
+
+Shared TestExecutionGuard fixes the host lock at D:/AALYASSIN/Projects/work/YamakProject/.yamak-test-locks/yamak_test_disposable.lock, independent of temp settings/CWD/checkout. Both supported entry points use non-blocking flock/private process-local ownership, no fallback/deletion, with finally/shutdown release. Cooperative Windows-host boundary only; arbitrary DB clients are not protected.
+
+Guarded --verify-db and normal/direct test startup now share tests/bootstrap.php, effective DatabaseSafety/SafeDatabaseManager checks and read-only server/database identity plus metadata verification through Laravel; raw PDO runner removed. Missing approved baseline stops before providers/connections. SafeDatabaseManager enforces lock/enrollment before resolution; TestCase repeats preflight/identity before RefreshDatabase. Effective array mail/cache/session, sync queue, local filesystem, log broadcast and disabled Telescope enforced; unsafe driver overrides/routing/URL/socket/PDO options rejected. This does not establish full network isolation. Parallel/process-isolated CLI/XML/metadata/child paths are rejected; canonical XML/bootstrap only.
+
+Actual offline harness: `php yamak-backend/scripts/verify-test-guard-offline.php` exit0, 36 PASS, zero failures and zero resolved DB connections. Actual guarded/direct contention across different CWD/sys_temp_dir/TEMP/TMP/TMPDIR rejected exit1; marker bypass rejected; post-release acquisition exit0; synthetic cache rejected exit1 and preserved. Config-only Laravel checks passed without provider/kernel boot. Seven PHP lint checks exit0; Backend/Expo diff checks exit0. Permanent `composer test:guarded -- --verify-only` exit0, canonical lock acquired PID [local-only], no DB/PHPUnit. No verify-db/retry/PHPUnit/migration/fixture/HTTP/Android/network execution.
+
+No approved full MySQL identity baseline is available. Historical MariaDB10.4.32/C:\xampp differs from currently observed OS process C:\xampp_new\mysql\bin\mysqld.exe (not connected or approved). Required fixed mysql-server-approved.json alongside lock contains owner-approved hostname/port/server_id/datadir/version/version_comment; intentionally absent, no first-connection trust. Separately authorize independent local installation/listener approval and locked read-only enrollment before the existing ENV-04.5-A card's acceptance retry. Full enrollment/retry procedure and exact commands/results are in workspace-root YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md ENV-04.6 section.
+
+Infrastructure modified: scripts/yamak-test-guarded.php, tests/bootstrap.php, app/Support/DatabaseSafety.php, app/Support/SafeDatabaseManager.php, tests/TestCase.php, phpunit.xml. Created: app/Support/TestExecutionGuard.php and scripts/verify-test-guard-offline.php. Host lock directory/file provisioned and retained; no baseline created. Four required docs updated. All nine B5.9 feature/test before/after hashes MATCH (full values in environment plan); env files/Expo feature sources/branches/main/Legacy/Delete refs preserved. No staging/commit/push.
+
+B5.8 eight BLOCKED; B5.9 Backend26 planned/zero executed; Android EU-01–EU-13 Not Run; ENV-04.5-B independently BLOCKED. Notion workflow and six statuses unchanged; ChatGPT manages updates and reuses ENV-04.5-A card, no network calls here. Next: controlled enrollment, then separately authorized ENV-04.5-A read-only retry. STOP; no automatic retry or B5.9-C.2.
+## ENV-04.7 — Owner installation decision and blocked enrollment (2026-12-12)
+
+**Permanent owner decision:** C:\xampp_new is the current approved XAMPP installation. C:\xampp is previous/historical. Use C:\xampp_new for future checks; do not reopen the reason for the path change. ENV-04.6 source/offline validation is accepted. Earlier statements that the current installation directory was unapproved are superseded; approval of the actual server identity tuple remains separate.
+
+Actual OS checks: netstat exit0 reports 0.0.0.0:3306 LISTENING PID [local-only]; Get-Process exit0 confirms c:\xampp_new\mysql\bin\mysqld.exe (started 2026-12-12T16:00:48.450618+03:00). On-disk C:\xampp_new\mysql\bin\my.ini [mysqld] specifies port3306, basedir C:/xampp_new/mysql, datadir C:/xampp_new/mysql/data, server-id1. CIM process command-line query was denied; active configuration selection and actual data directory remain unverified. Wildcard listener is not network-isolation proof.
+
+**ENV-04.7 BLOCKED:** no implemented candidate-only enrollment path exists. Bootstrap, SafeDatabaseManager and verifyDatabase all require an already-approved mysql-server-approved.json, which is absent. Candidate collection would require bypassing a guard or changing infrastructure, both prohibited by this task. Stopped per ENV-04.7 section5; no raw PDO workaround, DB connection, fabricated baseline or source modification. hostname/version/version_comment and all actual SQL identity fields/database/table count remain NOT VERIFIED. Historical owner-reported yamak_test_disposable/table_count0 preserved without treating it as current proof. No complete baseline candidate fabricated or approved.
+
+Full exact commands, sanitized evidence, status of all fields and blocker are in workspace-root YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md ENV-04.7 section. Next bounded prerequisite is separately authorized safe candidate-only collection support; then controlled collection and explicit owner approval before baseline persistence and ENV-04.5-A retry. No additional database/reinstall required. Nine feature/test files plus eight infrastructure files preserved by hash; existing branches/main/Legacy/Delete refs unchanged. Only four required documentation files updated; no Git mutations.
+
+ENV-04.5-A remains BLOCKED, ENV-04.5-B independently BLOCKED, B5.9-C.2 not resumed. B5.8 eight BLOCKED cases; Backend26 planned/zero executed; Android EU-01–EU-13 Not Run. Notion workflow/six statuses unchanged, no network calls. STOP; no enrollment baseline or acceptance retry executed.
+## ENV-04.8 — Restricted candidate-only operation (2026-12-12)
+
+**IMPLEMENTED / OFFLINE VALIDATED; ENV-04.7 ready for separately authorized live retry.** Its historical enrollment circular-dependency failure is preserved. Approved C:\xampp_new/current and C:\xampp/historical decisions unchanged.
+
+New exact command (not run live): `composer test:guarded -- --collect-server-identity` in yamak-backend, flag alone. Shared canonical lock, private candidate collector, fixed testing/mysql/127.0.0.1:3306/yamak_test_disposable. Fresh netstat/Get-Process listener/PID/approved executable corroboration before connection and recheck before output; observed PID is never hardcoded. Effective configuration-only Laravel loading plus existing DatabaseSafety connection validation; no provider/kernel/PHPUnit startup. Private nonpersistent PDO executes only fixed DATABASE()/six server-variable SELECT and table count scoped to yamak_test_disposable. It accepts no caller SQL/connection hook, disconnects before unlocking, returns UNAPPROVED_CANDIDATE only, never writes/approves a baseline. Datadir must match C:/xampp_new/mysql/data. Conflicting args/overrides or missing lock/evidence fail closed.
+
+Normal TestExecutionGuard/DatabaseSafety/SafeDatabaseManager/bootstrap/TestCase/phpunit.xml unchanged, including missing/mismatched baseline requirement. Candidate data is not approved configuration. No general bypass variable or persistence mechanism added; complete network isolation and active configuration-file selection are not claimed.
+
+Actual checks: three PHP syntax checks exit0; new offline harness `php yamak-backend/scripts/verify-server-identity-offline.php` exit0/30 PASS; existing `php yamak-backend/scripts/verify-test-guard-offline.php` exit0/36 PASS/zero resolved connections; Backend diff check exit0. Only synthetic configuration/output/listener inputs and early-refusal/ordinary no-DB subprocesses exercised. Full live collector/OS-inspection/PDO runtime remains source verified only; no MySQL/identity collection, PHPUnit, network request, mutation or baseline persistence.
+
+Modified source: scripts/yamak-test-guarded.php. Created: app/Support/ServerIdentityCandidate.php, scripts/verify-server-identity-offline.php. Updated four required documents. Nine B5.9 before/after source hashes match; other existing guard files unchanged. Full queries, 30-check result matrix, hashes, limitations and procedure: workspace-root YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md ENV-04.8 section.
+
+Next: explicitly authorize existing ENV-04.7 live retry, collect/reconcile unapproved identity, obtain explicit approval of six actual fields, then separately authorize baseline persistence and ENV-04.5-A acceptance. No automatic progression. B5.8 eight BLOCKED; Backend26 planned/zero executed; Android EU-01–EU-13 Not Run; ENV-04.5-B independently BLOCKED; B5.9-C.2 blocked. Owner installation decision and Notion workflow/six statuses preserved. STOP.
+## Permanent YAMAK environment — coordinated completion (2026-12-12)
+
+### Permanent owner decision
+
+Use one permanent environment across the entire YAMAK project: XAMPP C:\xampp_new; MySQL127.0.0.1:3306; integration/manual database yamak_integration_test; automated PHPUnit database yamak_test_disposable; Backend http://127.0.0.1:8000; Mobile API http://127.0.0.1:8000/api/mobile/v1/. C:\xampp remains historical.
+
+Do not create databases or repeat provisioning, architecture analysis, enrollment investigations or successful infrastructure acceptance for every feature. Reuse accepted evidence and existing infrastructure. After final environment acceptance, future authorized Backend feature tests directly use the permanent guarded command and its automatic execution-time configuration/identity/isolation/exclusive-lock safeguards. Repeat investigation/verification only for a relevant change or actual failure. Android/integration-runtime availability must not block independent automated Backend acceptance. No production access or weakened safeguards.
+
+The owner authorizes one coordinated workflow covering the existing ENV-04.8/04.7/04.5-A work. Continue through collection, required explicit server-identity approval, one-time baseline persistence and guarded acceptance without additional routine review gates. No new infrastructure tasks unless a confirmed material defect requires them. B5.9-C.2 destructive execution still requires successful environment acceptance and separate feature execution authorization. Reuse existing Notion cards and six approved statuses; ChatGPT manages Notion updates.
+
+### Actual candidate collection completed
+
+Reused the accepted ENV-04.8 implementation; no source change or repeated offline matrix required.
+
+Command, cwd yamak-backend: `composer test:guarded -- --collect-server-identity` — **exit0**. Existing Composer Git ownership warning was emitted but did not prevent successful guarded execution; no global Git configuration was changed.
+
+Sanitized actual output:
+Local-only identity/diagnostic JSON is retained in the workspace environment plan and prepublication evidence copy; excluded from this published document. Accepted results and safety requirements remain recorded.
+
+The actual six-field tuple matches the approved installation, file-configured port/server_id/datadir and historical MariaDB version. Fresh listener/PID/executable checks passed before connection and before return, under the canonical lock. Current database identity yamak_test_disposable and table_count0 were read directly; prior owner-reported empty state is now corroborated by current metadata. Only predefined read-only identity/metadata queries ran, and the collector disconnects before lock release. No unrelated database/schema/business data accessed. Active my.ini selection is still not independently proven; no claim of complete network isolation. PID [local-only] remains observation only, not the persistent identity.
+
+### Required identity approval boundary
+
+Candidate remains UNAPPROVED_CANDIDATE. No approved baseline is persisted yet. Await explicit owner approval of exactly hostname [local-only approved hostname]; port3306; server_id1; datadir C:\xampp_new\mysql\data\; version10.4.32-MariaDB; version_comment mariadb.org binary distribution.
+
+After that approval, the current workflow already authorizes persisting those six string fields once at the existing fixed mysql-server-approved.json path and completing existing ENV-04.5-A acceptance with `composer test:guarded -- --verify-only` and `composer test:guarded -- --verify-only --verify-db`, without another routine permission request. Do not rerun enrollment or completed offline checks without a relevant change/failure. Report acceptance/readiness and stop; do not execute PHPUnit/B5.9-C.2 automatically.
+
+Current state: candidate collection PASS; paused only at the owner-required identity approval boundary. No material collection blocker. Final acceptance and B5.9-C.2 readiness remain pending approval/baseline/guarded acceptance. Independent ENV-04.5-B remains BLOCKED; B5.8 eight BLOCKED; Backend26 planned/zero executed; Android EU-01–EU-13 Not Run. Only four canonical documentation files changed in this coordinated step; source/environment files/branches/Legacy/Delete preserved, no Git mutations, database writes, baseline persistence or PHPUnit.
+## Permanent environment FINAL ACCEPTANCE — ENV-04.5-A (2026-12-12)
+
+**COMPLETED — GUARDED AUTOMATED TEST ENVIRONMENT ACCEPTED. READY for separately authorized B5.9-C.2 execution.** This is the current authoritative state, superseding earlier pending/blocked enrollment and automated-environment readiness entries while preserving their history. The owner explicitly approved the exact collected six-field MariaDB identity and authorized one-time baseline persistence plus guarded acceptance. Existing ENV-04.6/04.8 implementation and offline evidence were reused; no offline matrix, discovery, configuration analysis or provisioning was repeated.
+
+### One-time approved baseline
+
+Created, using create-new semantics (no overwrite), the existing fixed host-local file:
+`D:/AALYASSIN/Projects/work/YamakProject/.yamak-test-locks/mysql-server-approved.json`.
+
+Local-only identity/diagnostic JSON is retained in the workspace environment plan and prepublication evidence copy; excluded from this published document. Accepted results and safety requirements remain recorded.
+
+All six values are owner-approved strings. No candidate envelope, credentials or bypass flag was persisted. Persistence command exited0. This is a permanent approved identity, not a first-connection auto-enrollment.
+
+### Actual permanent-command acceptance
+
+Cwd: yamak-backend. Exact command:
+`composer test:guarded -- --verify-only --verify-db`
+
+**Exit0; gate passed.** Composer emitted the existing Git dubious-ownership warning; the guarded script nevertheless completed successfully. No global Git configuration change was made.
+
+Sanitized actual report:
+Local-only identity/diagnostic JSON is retained in the workspace environment plan and prepublication evidence copy; excluded from this published document. Accepted results and safety requirements remain recorded.
+
+This actual run used the existing unified Laravel/bootstrap path, confirmed SafeDatabaseManager, validated effective fixed connection/service settings and actual connected database/server identity against the persisted approval. Canonical lock held through identity/metadata checks; existing implementation purges/disconnects mysql before lock release. Passed gate includes unexpected-cache refusal, strict configuration/routing/URL/socket/options and single-process policy checks. Only read-only SELECT identity and table-count metadata ran; existing database remained at0 tables. No PHPUnit, migrations, seeders, fixtures, schema/data writes, database creation, integration/production access, HTTP, server startup or Android operations.
+
+### Final AT-01–AT-12 matrix
+
+| Criterion | Final result | Evidence |
+| --- | --- | --- |
+| AT-01 Fixed testing environment | PASS | Actual effective testing/mysql/127.0.0.1:3306/yamak_test_disposable report. |
+| AT-02 Actual exclusive ownership | PASS | Canonical flock acquired by actual verification process PID [local-only]; same-process test lifecycle source/evidence retained. |
+| AT-03 Contention protection | PASS | Reused accepted ENV-04.6/04.8 actual canonical-lock contention across temp/CWD and release/reacquisition regressions. |
+| AT-04 Inherited marker bypass prevention | PASS | Reused accepted inherited-marker contention checks on guarded/direct offline entry; direct PHPUnit execution itself remains source verified, not executed. |
+| AT-05 Cache fail closed | PASS | Reused accepted rejection/no-deletion evidence; actual current preflight passed. |
+| AT-06 Actual local server identity | PASS | Six actual server fields match independently corroborated and explicitly owner-approved permanent baseline. |
+| AT-07 Actual disposable database | PASS | Actual DATABASE() result yamak_test_disposable. |
+| AT-08 Effective application/DB safety | PASS | Actual SafeDatabaseManager and effective connection/service report; strict existing gates applied. |
+| AT-09 External-service prerequisites | PASS | Actual array mail/cache/session, sync queue, local filesystem, log broadcast, Telescope false; accepted focused-test source review reused. Does not prove complete network isolation. |
+| AT-10 Non-destructive verify-only | PASS | Actual verify_only=true/phpunit_started=false; read-only identity/metadata only. |
+| AT-11 Existing database preservation | PASS | Actual table_count0 matches collection state; no schema/data write path invoked. |
+| AT-12 B5.9-C.2 environment readiness | PASS | Permanent guarded automated environment accepted; actual PHPUnit execution still requires separate B5.9-C.2 authorization. |
+
+### Permanent reuse / current state and next step
+
+The one permanent YAMAK environment is accepted for future development: approved C:\xampp_new; MySQL127.0.0.1:3306; integration/manual yamak_integration_test; automated yamak_test_disposable; Backend http://127.0.0.1:8000; Mobile API http://127.0.0.1:8000/api/mobile/v1/. C:\xampp is historical. Do not create per-feature databases or repeat enrollment/provisioning/architecture analysis/successful acceptance for each feature. Future authorized automated tests directly use the existing `composer test:guarded -- <focused PHPUnit arguments>` command, which retains its actual execution-time gates. Relevant configuration/server changes or real failures require focused review; arbitrary external DB clients/full network isolation are outside the cooperative guard boundary. Baseline changes require controlled approval, never automatic replacement.
+
+No remaining material blocker for automated Backend feature development. Android, port8000 or integration runtime availability is not an automated-test prerequisite; ENV-04.5-B remains independently BLOCKED and was not exercised. No live HTTP/Android acceptance claim. B5.8 eight BLOCKED cases unchanged; B5.9 Backend26 planned/zero executed; Android EU-01–EU-13 Not Run. Next: separately authorized focused B5.9-C.2 execution, without a new environment acceptance phase. STOP; no PHPUnit executed automatically.
+
+Changed only the approved baseline file and four canonical documentation files: YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md, B5.9_EDIT_CAR_ANALYSIS.md, YamakExpoNew/PROJECT_CONTEXT.md, YamakExpoNew/docs/rebuild/REBUILD-PLAN.md. Existing source/environment files, dirty work, branches/main/Legacy/Delete checkpoint preserved; no Git mutations. Existing Notion cards/six statuses retained; ChatGPT manages their updates, no duplicate environment tasks introduced.
+## B5.9-C.2 — Focused Backend execution (2026-12-12)
+
+**FAIL — Group A failed; execution stopped; Groups B/C Not Run.** Permanent ENV-04.5-A acceptance remains valid. No enrollment, discovery, provisioning, architecture analysis or separate environment acceptance was repeated. No automatic source fix or test rerun occurred.
+
+### Confirmed selection and actual command
+
+Before execution, source method enumeration confirmed Group A MobileUserCarUpdateTest19 methods; Group B exactly the two owner-named route/auth assertions; Group C MobileUserCarOwnershipTest5 methods (26 total). No full suite or additional tests selected.
+
+Executed only Group A, cwd yamak-backend:
+`composer test:guarded -- --stop-on-failure --do-not-cache-result tests/Feature/MobileUserCarUpdateTest.php`
+
+Execution-time guarded report passed before PHPUnit: actual testing/mysql/127.0.0.1:3306/yamak_test_disposable; approved MariaDB tuple matched; canonical lock held PID [local-only]; SafeDatabaseManager active; effective safe services; initial table_count0. The pre-run report's phpunit_started=false is emitted before the subsequent PHPUnit call; actual subsequent PHPUnit11.5.55 execution is confirmed by its output, not denied by that pre-run field. Runtime PHP8.2.12.
+
+Group A completed with tool/shell exit1; Composer reported its PHP script returned code2 (PHPUnit error/failure code). Time00:06.304, memory50MB. Captured progress `ERRRF`: five completed cases (one error, three risky, one failure), fourteen Group A cases Not Run. No case is reported PASS. --stop-on-failure stopped at the assertion failure; it does not stop earlier error/risky outcomes as --stop-on-error/--stop-on-risky would.
+
+| Group | Planned | Completed | Result | Exit |
+| --- | --- | --- | --- | --- |
+| A MobileUserCarUpdateTest | 19 | 5 | FAIL:1 error,3 risky,1 failure;14 Not Run | Composer/shell1; PHP script2 |
+| B named route/auth assertions | 2 | 0 | Not Run — stopped after A | N/A |
+| C MobileUserCarOwnershipTest | 5 | 0 | Not Run — stopped after A | N/A |
+| Total | 26 | 5 | 0 PASS;1 failure;1 error;3 risky;21 Not Run | Failed |
+
+**Assertion total NOT VERIFIED / not retained.** The tool's terminal output was truncated from a large exception trace (16,859 tokens reported), omitting the final summary and full risky-test diagnostics. Do not invent assertion counts or risky-test reasons. No rerun was authorized/performed to recover them. A future separately authorized run should capture its complete output to a local file from the start.
+
+### Actual defects and warnings (no fixes)
+
+1. Error: Tests\Feature\MobileUserCarUpdateTest::test_owner_can_update_all_editable_fields_with_existing_resource — `ErrorException: Undefined array key "deleted_at"`, tests/Feature/MobileUserCarUpdateTest.php:46. Focused read-only source inspection confirms the test compares `$before[$field]` and `$after[$field]` including deleted_at; the newly created fixture's original snapshot does not reliably contain that DB-default key. This is a test snapshot/fixture assumption error, not proof that PATCH mutated deleted_at.
+2. Failure: Tests\Feature\MobileUserCarUpdateTest::test_existing_string_length_boundaries_and_permissive_year_rule_are_preserved — expected200, actual500 at test line105. Actual DB exception: SQLSTATE[22001]/1406, `Data too long for column 'make' at row 1`, during UserCarController::update save at line91. The requested255-length boundary is not supported by the test-migrated schema as exercised. Existing user_cars migration declares make/model/year string columns without explicit lengths; actual request/schema mismatch is confirmed. No schema/API/test change or full root-cause investigation was undertaken.
+3. PHPUnit warning: `Option --do-not-cache-result cannot be used more than once`. User-required command supplied it and the existing runner also appends it. No runner modification or rerun; warning recorded separately from the functional/test failures.
+4. Existing Composer Git dubious-ownership warning emitted; did not prevent guarded PHPUnit execution. No global Git config change.
+
+Unexecuted locale/auth/ownership scenarios must not be marked validated. Earlier source acceptance and permanent environment acceptance remain preserved, but feature runtime acceptance has not passed.
+
+### Post-execution identity / residue evidence
+
+Executed only requested read-only post-task verification via `php "$env:TEMP\b59c2-post-residue.php"` — exit0. This temporary inspection script imports XML forced settings, uses existing tests/bootstrap.php under its canonical lock/baseline/SafeDatabaseManager gates without starting PHPUnit, reads the normal identity/table metadata report and COUNT(*) only for app_users/users/user_cars/personal_access_tokens; purges mysql before releasing the lock. No manual cleanup/destructive command or additional tests were run.
+
+Actual result:
+Local-only identity/diagnostic JSON is retained in the workspace environment plan and prepublication evidence copy; excluded from this published document. Accepted results and safety requirements remain recorded.
+
+The permanent disposable database was retained. Authorized RefreshDatabase/test-managed migrations changed the initial empty schema from0 to42 tables, which were preserved; no claim that test migrations restore the previous empty schema. No observed row residue in the four relevant fixture/token tables. Other schema tables' row contents were not inspected, so no global zero-row claim. No integration/production connection or database provisioning. Schema left as-is; no manual migration/rollback/truncation/cleanup.
+
+### Preservation and next step
+
+All19 snapshotted source/infrastructure files retain matching before/after SHA-256, including all nine B5.9 feature/test files, ownership tests and existing guard infrastructure. No source edits, automatic fixes, reruns, builds, dependency installs, Android/Expo/server startup or Git mutations. Backend diff check exit0. Updated only four canonical project documents; existing Notion B5.9-C.2 card/workflow remains ChatGPT-managed, no duplicate task created.
+
+Current state: B5.9-C.2 FAIL, not accepted. Next recommended task is separately authorized focused diagnosis/correction of the fixture snapshot and accepted-length/schema mismatch, with source review and then explicit focused rerun authorization. Preserve permanent environment and automatic execution-time gates; do not restart environment enrollment/acceptance for these feature/test failures. Not ready to advance the feature completion workflow to Expo static validation; no Expo validation executed automatically.
+
+B5.8 eight BLOCKED cases unchanged; B5.9 Backend now5/26 completed in this attempt,21 Not Run, assertion total unverified; Android EU-01–EU-13 Not Run; ENV-04.5-B independently BLOCKED. Stop after report.
+## B5.9-C.3 — Focused corrections (2026-12-12, static only)
+
+**PARTIALLY IMPLEMENTED; BUG-02 decision blocks rerun.** No PHPUnit, DB connection/query/mutation, migration, build or environment acceptance repeated. Permanent environment and existing42-table schema remain accepted/preserved.
+
+**BUG-01 corrected in source, not tested:** UserCar uses SoftDeletes; makeCar() previously saved and returned an unrefreshed model. Eloquent save syncs known attributes without fetching DB defaults, so the first raw snapshot lacked deleted_at. MobileUserCarUpdateTest.php now returns `$car->refresh()` after the existing timestamp save; installed Eloquent refresh loads persisted attributes and syncs originals. Added assertNull(before.deleted_at) to establish an active fixture. Existing protected-field before/after comparisons, soft-delete check, timestamps, ownership and no-op assertions remain. No null-coalescing workaround or removed assertion.
+
+**BUG-02 confirmed mismatch; no unauthorized schema/business-rule change:**
+
+| Field | Migration-generated column | Add rule | Edit/approved EC-04 rule | Safe current overlap |
+| --- | --- | --- | --- | --- |
+| make | nullable VARCHAR(191) | nullable string max255 | sometimes nullable string max255 | 191 |
+| model | nullable VARCHAR(191) | nullable string max255 | sometimes nullable string max255 | 191 |
+| year | nullable VARCHAR(191) | nullable string max20 | sometimes nullable string max20 | 20 |
+
+Source evidence: AppServiceProvider sets Schema::defaultStringLength(191); create_user_cars migration declares strings without explicit widths; installed Blueprint::string uses that default. No later user_cars alteration found in scoped migration search. These widths are **source-derived, not newly queried physical column metadata**: C.2 retained SQL1406 for make but no INFORMATION_SCHEMA widths; this task permits static validation only, so actual per-column metadata remains unverified. The positive test sends255/255/20; negative tests use limit+1. Add and Edit both advertise255/255/20, matching approved B5.9 EC-04. Legacy Add has required inputs, minimum3 make/model and four-digit1900–current-year UI checks, with no maxima or independent Edit contract; it does not justify changing approved limits.
+
+Reducing make/model validation or test boundaries to191 would change the approved contract and regress advertised Add behavior. The smallest contract-preserving direction is explicit255 columns for make/model, but that requires a schema change prohibited here. No migration created/applied, no schema/validator/controller/length-test change, no DB exception suppression. Lengths192–255 can therefore still cause the known DB error; this issue is not claimed fixed. Next required decision: authorize scoped physical-column metadata confirmation and a reviewed schema correction preserving255/255/20, or explicitly approve a business-rule change with Add/Expo/API consequences. Year does not require widening to preserve max20. Reported evidence precedes any schema action.
+
+**BUG-03 unresolved exact cause:** retained ERRRF proves3 risky outcomes but full names/messages/assertion total were truncated; no full retained log available. The intervening source-ordered methods contain explicit assertions. No assertion-free markers or custom handler stack manipulation found in focused test/TestCase. Reviewed installed Laravel bootstrap/lifecycle and PHPUnit handler snapshot logic: Laravel installs handlers, teardown flushState/flushHandlersState restores handlers/re-enables PHPUnit, and PHPUnit emits risky events for stack differences. Pre-run application bootstrap plus per-test app recreation is a possible handler-lifetime cause, not proven for these3 outcomes. No speculative teardown/vendor/guard edits, warning suppression or assertion weakening. Capture complete risky diagnostics and assertion count on next authorized execution.
+
+**BUG-04 corrected future command usage:** existing guarded runner already appends --do-not-cache-result; C.2 supplied it again. Keep runner as sole option source, no infrastructure modification. Corrected future commands (NOT EXECUTED), sequentially, stop on failing group:
+
+```text
+composer test:guarded -- --stop-on-failure tests/Feature/MobileUserCarUpdateTest.php
+composer test:guarded -- --stop-on-failure --filter '/::(test_mobile_compatibility_routes_are_registered|test_user_car_patch_requires_mobile_authentication_and_uses_the_update_action)$/' tests/Feature/ApiRouteRegistrationTest.php
+composer test:guarded -- --stop-on-failure tests/Feature/MobileUserCarOwnershipTest.php
+```
+
+For each next authorized run capture complete stdout/stderr locally (PowerShell `*> "$env:TEMP\b59c2-group-a.log"`, corresponding B/C names), immediately preserve `$LASTEXITCODE` and review before progressing. Do not rerun just to recover the historical assertion count.
+
+Static review: refreshed fixture now supplies DB-default keys and aligns raw/fresh snapshots across protected/null/no-op checks; Backend diff check exit0. Untracked test edited sections inspected directly; ordinary tracked diff does not include this new test file. No interpreter/test/build validation; no corrected PASS claim. Snapshot comparison shows only intended test source changed; Controller/TestCase/runner/four Expo files unchanged. Guards/environment/baseline/migrations/Legacy/business code preserved; no Git mutations.
+
+Exact files changed: yamak-backend/tests/Feature/MobileUserCarUpdateTest.php; YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md; B5.9_EDIT_CAR_ANALYSIS.md; YamakExpoNew/PROJECT_CONTEXT.md; YamakExpoNew/docs/rebuild/REBUILD-PLAN.md.
+
+Historical C.2 evidence unchanged:26 planned,5 executed,1 error,1 failure,3 risky,21 Not Run; assertion count unverified; Composer exit1/PHPUnit exit2. Next: resolve BUG-02 decision/metadata boundary before rerun; determine BUG-03 from complete future output. Existing Notion C.2 card reused for next execution; ChatGPT manages cards/six statuses. B5.8 eight BLOCKED; ENV-04.5-B independently BLOCKED; Android EU-01–EU-13 Not Run. STOP; not ready for C.2 rerun or advancing to Expo static validation. No new environment acceptance phase.
+## B5.9-C.4 — Length compatibility migration (2026-12-12)
+
+**IMPLEMENTED / STATIC VALIDATION PASSED; NOT APPLIED. Ready for separately authorized B5.9-C.2 rerun.** Owner approved retaining make255/model255/year20 validation, widening make/model only, leaving year unchanged. Permanent environment acceptance reused; no setup/provisioning/acceptance repeated.
+
+### Physical metadata confirmed
+
+`php "$env:TEMP\b59c4-column-metadata.php"` — exit0. Existing XML-forced settings and testing bootstrap enforce canonical lock, baseline identity and SafeDatabaseManager. Actual database yamak_test_disposable. Only user_cars metadata queried (plus normal automatic identity gates), not business records or unrelated tables/databases:
+
+```sql
+SELECT COLUMN_NAME, COLUMN_TYPE, CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE, COLUMN_DEFAULT, CHARACTER_SET_NAME, COLLATION_NAME, EXTRA, COLUMN_COMMENT
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME IN (?, ?, ?)
+ORDER BY ORDINAL_POSITION
+SHOW INDEX FROM user_cars
+```
+Parameters: yamak_test_disposable/user_cars/make/model/year.
+
+| Column | Actual type / max characters | Nullable/default | Charset/collation | Extra/comment |
+| --- | --- | --- | --- | --- |
+| make | varchar(191) /191 | YES / SQL NULL | utf8mb4 / utf8mb4_unicode_ci | empty/empty |
+| model | varchar(191) /191 | YES / SQL NULL | utf8mb4 / utf8mb4_unicode_ci | empty/empty |
+| year | varchar(191) /191 | YES / SQL NULL | utf8mb4 / utf8mb4_unicode_ci | empty/empty |
+
+MariaDB COLUMN_DEFAULT metadata returned the string representation "NULL". Indexes: unique PRIMARY(id); nonunique user_cars_app_user_id_status_index(app_user_id,status); nonunique user_cars_status_index(status), all BTREE, no prefixes. No make/model/year indexes. Definitions match source findings; no material discrepancy. No metadata query mutated data/schema.
+
+### New migration
+
+Created `yamak-backend/database/migrations/2026_12_12_000001_widen_user_cars_make_and_model_columns.php`.
+
+up() uses Schema::table with explicit string255/nullable/default(null)/charset utf8mb4/collation utf8mb4_unicode_ci/change() for make/model. Year, column positions, existing records and indexes are not altered by the definition. Empty extra/comment remain empty. Historical migration untouched. Nullable default remains implicit SQL NULL (installed MySQL grammar omits a default clause for PHP null), not literal string "NULL".
+
+Reviewed installed Laravel v12.61.1 MySqlGrammar::compileChange(), null/charset/collation modifiers and MariaDbGrammar inheritance; native ALTER TABLE ... MODIFY VARCHAR widening is compatible with MariaDB10.4.32. Existing migrations use change(). No new dependency/upgrade. Actual DDL/data/index preservation remains unexecuted until the authorized test-managed lifecycle; no online/atomic/production deployment claim.
+
+**Rollback is deliberately forward-only:** down() throws RuntimeException before SQL, requiring separately reviewed data-safe narrowing. It cannot silently truncate values longer than191. Standard rollback/refresh encountering it stops; documented limitation. Existing RefreshDatabase uses migrate:fresh, not narrowing down(), so the approved fresh test lifecycle can apply it. No migration/rollback execution occurred.
+
+### Validation / preservation
+
+Migration `php -l` exit0; Backend git diff --check exit0; new-file whitespace search exit1 (no matches). Compatibility/attribute/index preservation reviewed from source. All10 existing source hashes MATCH: Controller, corrected snapshot test, TestCase, guarded runner, four Expo sources, historical migration and AppServiceProvider. No Add/Edit rule, PATCH, ownership, authorization, null/partial/no-op, locale, response or soft-delete change;255/255/20 boundary tests preserved. No PHPUnit, builds, provisioning, schema/data mutation, environment/Expo change or Git mutation.
+
+Files changed: the new migration plus YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md, B5.9_EDIT_CAR_ANALYSIS.md, YamakExpoNew/PROJECT_CONTEXT.md and YamakExpoNew/docs/rebuild/REBUILD-PLAN.md. Existing42-table physical schema remains unchanged with191 columns until authorized test-managed migration execution.
+
+### Current state / next step
+
+Ready for separately authorized B5.9-C.2 A19/B2/C5 rerun, sequential stop-on-failure. Reuse C.3 commands without duplicate --do-not-cache-result (runner supplies it). Retain complete stdout/stderr and exit codes for assertion counts and unresolved risky-test diagnostics. No corrected tests claimed PASS. BUG-01 fixture refresh remains preserved; BUG-03 exact cause still unconfirmed pending full future output.
+
+Original C.2 evidence preserved:26 planned,5 executed,1 error,1 failure,3 risky,21 Not Run; assertion count unverified; Composer exit1/PHPUnit exit2. B5.8 eight BLOCKED; Android EU-01–EU-13 Not Run; ENV-04.5-B independently BLOCKED. Permanent environment reuse policy/Notion workflow/six statuses retained; ChatGPT manages updates, reuse existing C.2 card. STOP; no automatic migration, PHPUnit rerun or Expo validation.
+## B5.9-C.2 rerun after C.3/C.4 — 2026-12-12
+
+**STOPPED — RISKY / unsuccessful.** Separate from the historical first attempt. No automatic fixes, reruns or Group B/C execution. Permanent environment remains accepted; no setup/enrollment/acceptance repetition.
+
+Selection reconfirmed from source: A19 update methods, B exactly test_mobile_compatibility_routes_are_registered and test_user_car_patch_requires_mobile_authentication_and_uses_the_update_action, C5 ownership methods;26 total. Installed PHPUnit supports stop-on-error/risky and fail-on-risky. Runner supplies --do-not-cache-result once, no duplicate supplied.
+
+Actual command (cwd yamak-backend), stdout/stderr captured completely before execution:
+```text
+composer test:guarded -- --stop-on-failure --stop-on-error --stop-on-risky --fail-on-risky --colors=never --testdox --log-junit D:\AALYASSIN\Projects\work\YamakProject\B5.9-C.2_rerun_evidence\group-a.junit.xml tests/Feature/MobileUserCarUpdateTest.php
+```
+
+| Group | Planned | Executed | Assertions | Result |
+| --- | --- | --- | --- | --- |
+| A | 19 | 1 | 26 | Risky1;18 Not Run;Composer1/PHPUnit1 |
+| B | 2 | 0 | 0 | Not Run |
+| C | 5 | 0 | 0 | Not Run |
+| Total | 26 | 1 | 26 | PASS0/FAIL0/Error0/Risky1/Not Run25 |
+
+Executed test: Tests\Feature\MobileUserCarUpdateTest::test_owner_can_update_all_editable_fields_with_existing_resource (line23). Exact reasons: "Test code or tested code removed error handlers other than its own" and "Test code or tested code removed exception handlers other than its own". Assertions completed without error/failure, but this is not a clean PASS. stop-on-risky halted Group A immediately. No duplicate-option warning; existing Git ownership warning did not prevent execution. Handler-lifecycle diagnosis/correction is the next bounded task, separately authorized; no infrastructure/source fix attempted.
+
+Complete sanitized output, commands, JUnit assertion/count evidence, post-metadata and before/after hashes retained in workspace-root B5.9-C.2_RERUN_REPORT.md and B5.9-C.2_rerun_evidence/group-a.log, group-a.junit.xml, group-a.exit.txt, post-execution.json. No credentials/tokens present in the reviewed output. PHPUnit11.5.55/PHP8.2.12; actual execution-time gates passed with approved DB/server identity, SafeDatabaseManager/effective configuration and canonical lock PID [local-only]. The runner's preliminary phpunit_started=false field precedes the actual confirmed PHPUnit invocation; it is not evidence that no tests ran.
+
+Post-task `php "$env:TEMP\b59c2-rerun-post.php"` exit0, existing guarded bootstrap and read-only scoped columns/fixture counts only: actual DB yamak_test_disposable; make/model varchar255; year unchanged varchar191. All three remain nullable/default NULL/utf8mb4/utf8mb4_unicode_ci/empty extra/comment. New compatibility migration applied via authorized test-managed lifecycle only; no standalone migration/rollback/cleanup. App_users/users/user_cars/personal_access_tokens each0 rows. Snapshot correction no longer errored in this test;255 boundary test was not reached and is not claimed validated. No global zero-row claim for other tables.
+
+20/20 snapshotted source/infrastructure hashes MATCH, including all nine feature/test files and migration; no source edits or Git mutations. Only four canonical docs, complete local report and evidence artifacts added/updated. Existing environment/schema/data retained; no integration/production access, server/Android/Expo operations or manual DB cleanup.
+
+Historical first-attempt evidence remains26 planned/5 executed/1 error/1 failure/3 risky/21 Not Run/assertions unverified/Composer1/PHPUnit2; do not replace it with rerun counts. Current rerun assertions26 are verified by stdout and JUnit. B5.8 eight BLOCKED; Android EU-01–EU-13 Not Run; ENV-04.5-B independently BLOCKED. Reuse existing Notion C.2 card; ChatGPT manages task updates/six statuses. Not ready to advance to Expo static validation. STOP after reporting; no fixes or further execution.
+## B5.9-C.5 — Handler lifecycle correction (2026-12-12)
+
+**IMPLEMENTED / STATIC + SYNTHETIC OFFLINE VALIDATION PASSED; ready for separately authorized C.2 rerun.** No PHPUnit, database connection, migration, provisioning or repeated environment acceptance. No corrected runtime PASS claimed.
+
+### Confirmed source-level root cause
+
+Retained report/group-a.log confirms26 assertions, no assertion failure/error, then both removed-other-handlers risky messages. Old normal runner required tests/bootstrap and booted Laravel before starting PHPUnit. PHPUnit also loads configured bootstrap before TestRunner. These pre-test application instances installed Laravel error/exception handlers outside the individual test lifecycle. PHPUnit TestCase snapshots full handler stacks before setUp. Per-test createApplication then boots Laravel again. Laravel tearDownTheTestEnvironment calls HandleExceptions::flushState($this)/flushHandlersState, which restores all current error/exception handlers and re-enables PHPUnit's error handler, removing the earlier application handlers too. PHPUnit compares stacks and emits exactly the retained messages. Installed vendor source confirms registration/restoration/snapshot order; no custom app/bootstrap/test handler registration found. This confirms the pre-test application ownership imbalance, not a missing-assertion issue.
+
+### Two-file correction
+
+- scripts/yamak-test-guarded.php: normal execution keeps preflight, canonical flock/current-process ownership and approved-baseline presence checks, then invokes PHPUnit in the SAME PHP process without booting Laravel first. Full application bootstrap is reserved for explicit verify-db. Output adds verification_stage, distinguishing preliminary pre-bootstrap checks from actual effective-application verification.
+- tests/bootstrap.php: keeps direct/guarded preflight, cache/mode/lock/baseline gates, but normal PHPUnit entry returns without creating an application. Laravel handler registration therefore begins inside each individual test lifecycle, after PHPUnit's snapshot. No handler is manually installed/removed by the correction.
+
+Existing Tests/TestCase::createApplication is unchanged: kernel bootstrap, effective DatabaseSafety/SafeDatabaseManager checks, named-connection validation and actual approved server/database identity checks all run before returning the app. Installed Laravel lifecycle calls refreshApplication before setUpTraits, so checks remain BEFORE RefreshDatabase migrations/transactions and test bodies. Same-process lock spans the entire run; safe manager/config/identity/cache/mode gates and lock release remain intact.
+
+`composer test:guarded -- --verify-only --verify-db` still explicitly performs full Laravel verification; plain verify-only remains no-DB. Helpers directly requiring tests/bootstrap must pass both --verify-only and --verify-db arguments to request an application; implicit pre-test application creation is intentionally removed. No baseline bypass or replacement with historical acceptance. Laravel's legitimate per-test exception handling and teardown are preserved; no warning suppression, risky detection change, blanket restoration loops, vendor edits or TestCase lifecycle workaround.
+
+### Actual validation
+
+`php -l yamak-backend/scripts/yamak-test-guarded.php` exit0; `php -l yamak-backend/tests/bootstrap.php` exit0; Backend diff check exit0. Source reviewed installed Laravel HandleExceptions/bootstrap/lifecycle and PHPUnit Application/TestCase snapshot/comparison ordering.
+
+`php "$env:TEMP\b59c5-handler-reproduction.php"` exit0: synthetic PHP built-in handler sequence only, no autoloader/Laravel application/PHPUnit/DB. Results: old_error_stack_changed=true; old_exception_stack_changed=true; corrected_error_stack_preserved=true; corrected_exception_stack_preserved=true. The old simulation registers global+test pairs and removes both; corrected registers/removes only the test-owned pair. No restoration loop added. This models the source-confirmed sequence, not a live framework/test execution.
+
+Before/after hashes: only the intended launcher and bootstrap changed among20 snapshotted sources;18 others MATCH, including all nine feature/test files, corrected deleted_at snapshot, migration, Controller, TestCase, guard classes and Expo files. Baseline/environment/databases/vendor untouched. Live corrected PHPUnit behavior remains NOT VERIFIED pending next authorized rerun.
+
+Exact modified files: yamak-backend/scripts/yamak-test-guarded.php; yamak-backend/tests/bootstrap.php; YAMAK_ENVIRONMENT_CONFIGURATION_PLAN.md; B5.9_EDIT_CAR_ANALYSIS.md; YamakExpoNew/PROJECT_CONTEXT.md; YamakExpoNew/docs/rebuild/REBUILD-PLAN.md. Temporary synthetic script/output retained outside source. No Git mutations or unrelated operations.
+
+### Current state / next step
+
+Ready for separately authorized original A19/B2/C5 rerun, sequential stop-on-failure/error/risky, full output/JUnit capture, runner cache option once. No extra environment acceptance. Latest historical rerun stays1 test/26 assertions/1 risky/0 failure/0 error/25 Not Run/Composer1/PHPUnit1; first attempt stays5 tests/1 error/1 failure/3 risky/21 Not Run/assertions unverified/Composer1/PHPUnit2. Last observed schema make/model255/year191 and zero relevant row residue are historical, not rechecked here. B5.8 eight BLOCKED; Android EU-01–EU-13 Not Run; ENV-04.5-B independently BLOCKED. Notion workflow/six statuses preserved, ChatGPT manages updates; existing C.2 card reused. STOP; no automatic rerun or Expo validation.
+## B5.9-C.2 — Final passing rerun after C.5 (2026-12-12)
+
+**PASS — all26 approved focused Backend tests passed; ready for separately authorized Expo static validation.** Permanent environment reused without enrollment/provisioning/acceptance repetition. No source fixes or extra valid test reruns.
+
+| Group | Tests | Assertions | Outcome | Composer / PHPUnit exit |
+| --- | --- | --- | --- | --- |
+| A MobileUserCarUpdateTest | 19 | 304 | PASS | 0 / 0 |
+| B exact two route/auth assertions | 2 | 29 | PASS | 0 / 0 |
+| C MobileUserCarOwnershipTest | 5 | 28 | PASS | 0 / 0 |
+| Total | 26 | 361 | PASS26;Failures0;Errors0;Risky0;Skipped0;Not Run0 | 0 |
+
+Selection confirmed from source/JUnit. GroupB includes only test_mobile_compatibility_routes_are_registered and test_user_car_patch_requires_mobile_authentication_and_uses_the_update_action. Groups executed sequentially with --stop-on-failure --stop-on-error --stop-on-risky --fail-on-risky, --colors=never --testdox and per-group --log-junit. Runner supplies --do-not-cache-result once. A/C invoked permanent composer test:guarded script directly; B used equivalent C:\xampp_new\php\php.exe C:\ProgramData\ComposerSetup\bin\composer.phar test:guarded entry to preserve the exact regex through Windows quoting. Exact commands, every test name/assertion count and complete sanitized stdout/stderr retained in workspace-root B5.9-C.2_AFTER_HANDLER_REPORT.md and B5.9-C.2_after_handler_evidence/group-{a,b,c}.log/.junit.xml/.exit.txt. No credentials/tokens in reviewed output.
+
+GroupB initial tool launch was rejected before process creation by transient sandbox helper failure. A subsequent batch command suffered regex pipe quoting failure, shell exit255/no JUnit result/no remaining PHP process; diagnostic retained in group-b.shell-launch.log/.exit.txt, not counted as a PHPUnit result. Correct quoting via Composer's PHP entrypoint required no source/infrastructure change; successful GroupB then executed exactly2 tests. Existing Git ownership warning persisted but did not prevent valid executions; no global Git config modification. These launch issues remain separate from test outcomes.
+
+The first update test is formal PASS with26 assertions and no risky/error-handler/exception-handler warnings. Snapshot deleted_at error did not recur. Length-boundary test passed, including255/255/20 persistence and permissive year semantics. All other approved partial/null/unsupported/protected/empty/no-op/auth/ability/ownership/missing/deleted/locale/compatibility tests passed. C.5 lifecycle correction is runtime verified within this focused scope; no full Backend suite, live HTTP/Android or production acceptance claim.
+
+Post-task `php "$env:TEMP\b59c2-after-handler-post.php"` exit0: existing guarded bootstrap explicitly requests verify-only+verify-db, validates actual approved server/database via SafeDatabaseManager under canonical flock, then scoped column metadata and fixture/token COUNT checks. Actual DB yamak_test_disposable; make/model VARCHAR255; year unchanged VARCHAR191; nullable/defaultNULL/utf8mb4/utf8mb4_unicode_ci/empty extra/comment preserved. API limits remain255/255/20. App_users/users/user_cars/personal_access_tokens each0 rows. No global zero-row claim for other tables. New migration effective through authorized test-managed lifecycle; no standalone migration, rollback, manual cleanup or new database. Full post-execution.json retained.
+
+20/20 source/infrastructure hashes MATCH, including all nine feature/test sources, migration and guard infrastructure; full hashes in passing report. No source/environment/baseline/Git changes, no server/Android/Expo operations, integration/production access or infrastructure redesign. Four canonical docs plus new report/evidence updated only. Existing dirty work and checkpoints preserved.
+
+Earlier unsuccessful attempts remain separate/unchanged: first5 tests/1 error/1 failure/3 risky/21 Not Run/assertions unverified/Composer1/PHPUnit2; pre-C.5 rerun1 test/26 assertions/1 risky/25 Not Run/Composer1/PHPUnit1. Do not aggregate those counts into this final26-test pass. B5.8 eight BLOCKED cases, Android EU-01–EU-13 Not Run and ENV-04.5-B independently BLOCKED remain unchanged. Permanent environment reuse policy retained; future Backend features directly use approved guarded commands without a new environment phase. Existing Notion C.2 card/six statuses retained; ChatGPT manages updates.
+
+Current state: B5.9-C.2 completed PASS. Next recommended task: separately authorized Expo static validation, without changing Backend or reopening environment acceptance. STOP; no automatic Expo validation or other task.
+
+## B5.9 — Expo static validation (2026-12-12)
+
+**COMPLETED WITH DOCUMENTED LIMITATIONS.** Edit Car source is compatible with the accepted Backend contract; no B5.9-specific source defect found. TypeScript retains one unrelated baseline diagnostic; lint is blocked before analysis by absent project configuration. Ready for scoped source checkpoint preservation with these limitations, not clean project-wide tooling or runtime acceptance.
+
+### Source review
+
+Reviewed `src/api/user-cars.ts`, `src/api/index.ts`, `src/hooks/use-my-cars.ts` and `src/app/(app)/my-cars.tsx`, with minimal existing HTTP-client and committed Add-source comparison.
+
+- Authenticated PATCH `user-cars/{id}` under the mobile API base; exported optional nullable make/model/year payload only. Server remains authoritative for ownership/mobile ability. Client validates returned selected ID, `_id`, authenticated owner, nullable resource fields and response envelope before success.
+- Edit clones original raw values. Unchanged null/empty/padded legacy fields are omitted; changed strings trimmed, deliberate clearing sent as null. Limits 255/255/20 count code points; Edit year remains an optional string. No-op disables Save Changes and is rechecked before request.
+- Cancel discards draft without mutation, disabled while saving. Synchronous savingRef prevents duplicate Add/Edit submissions and is released in finally. Session-token/user key remount, mounted checks and hook cleanup prevent previous-account/stale completion updates.
+- Confirmed success reconciles the selected row and refreshes GET. 422 maps editable fields and retains draft; 401/403 preserve existing handling; malformed/network/500 responses retain an uncertain-update message without automatic mutation retry. Neutral 404 closes the stale editor and requests GET refresh. Failed refresh preserves confirmed success with separate list error and GET-only Retry.
+- Hook serializes GETs, queues post-mutation refresh, overlays newer confirmed values against older GET results and ignores prior-session responses. Source verified, not timing/race simulation.
+- Add retains POST, trimmed required inputs, make/model max255, four-digit year1900–device year. `validateDraft` matches committed HEAD exactly. Generalized resource validator retains Add owner/resource checks without requiring an expected update ID. No Add regression found in source; no runtime regression claim.
+- Edit action has descriptive accessibility label/role, disabled/busy states and48x48 target. Form labels distinguish optional Edit/required Add; Save Changes/Cancel and alert/live-region feedback are present. Focus order, actual announcements, keyboard/scroll behavior and device accessibility remain unverified.
+
+### Installed-only tooling
+
+Package Expo~57.0.25/TypeScript~6.0.3; installed TypeScript6.0.3, ESLint9.39.5 and eslint-config-expo. Standard Node launcher failed version lookup (exit1: no active version configured). Already-installed `C:\Users\<local-user>\AppData\Roaming\nvm\v22.22.3\node.exe` used directly; version lookup exit0/v22.22.3. No activation, install or system change.
+
+Cwd YamakExpoNew; actual commands:
+
+```text
+C:\Users\<local-user>\AppData\Roaming\nvm\v22.22.3\node.exe node_modules/typescript/bin/tsc --noEmit --pretty false --incremental false
+C:\Users\<local-user>\AppData\Roaming\nvm\v22.22.3\node.exe node_modules/eslint/bin/eslint.js --no-cache src/api/user-cars.ts src/api/index.ts src/hooks/use-my-cars.ts 'src/app/(app)/my-cars.tsx'
+```
+
+TypeScript **exit2**: only `src/components/app-tabs.web.tsx(27,38)` TS2322, `/explore` incompatible with generated routes. No B5.9-file diagnostics. Pre-existing status confirmed by unchanged file versus HEAD, committed `/explore` reference and earlier context entries recording the same diagnostic. No fix or clean-typecheck claim.
+
+ESLint **exit2/BLOCKED before linting**: no `eslint.config.(js|mjs|cjs)`. Installed Expo CLI prerequisite source automatically creates configuration and may install dependencies when absent, so `expo lint` was not invoked. Direct local ESLint yielded a nonmutating diagnostic. No temporary rules/config, automatic fix, cache write or dependency download; no lint PASS claimed.
+
+Complete output/exit files: `B5.9_EXPO_STATIC_evidence/typescript.log`, `typescript.exit.txt`, `lint.log`, `lint.exit.txt`. Initial output-path failure prevented compiler launch; the empty misplaced directory was removed and capture corrected. Sandbox helper launch errors were retried without escalation. No source changes.
+
+### Preservation and handoff
+
+25/25 source/config hashes MATCH, including the four Expo feature files/package.json and accepted Backend/infrastructure. Backend/Expo diff checks exit0 (existing LF/CRLF warnings only). Feature/main/Legacy/Delete refs unchanged. No Backend tests, environment acceptance/enrollment, DB/HTTP/network, Expo/Metro/server/Android, build/install or Git mutations.
+
+Four canonical docs updated with this result; detailed report/output artifacts only added. Backend26/26 tests/361 assertions and both failed-attempt histories unchanged. Separate Windows batch-launch quoting issue remains preserved in `B5.9-C.2_AFTER_HANDLER_REPORT.md`. Notion workflow/six statuses/current card retained; ChatGPT manages updates, no external calls.
+
+Ready for scoped source checkpoint preservation with baseline TypeScript and missing-lint-config limitations explicitly recorded. No B5.9-specific blocker found. Not runtime UAT acceptance; no automatic staging/commit/push or Android UAT. B5.8 eight BLOCKED cases, Android EU-01–EU-13 Not Run and ENV-04.5-B independently BLOCKED unchanged. STOP.
+
+
+## Source checkpoint publication boundaries (2026-12-12)
+
+This repository documentation is publication-safe. Complete local diagnostic output, the approved six-field server identity, original unredacted documentation snapshots, root environment plan/analysis and raw logs remain local-only outside this repository; they are not checkpoint files. No real .env, credentials, approved baseline, lock/metadata, dump, vendor/node_modules or machine-identity artifact is included.
+
+Portability limitation: accepted Backend TestExecutionGuard uses an explicit Windows-host canonical directory D:/AALYASSIN/Projects/work/YamakProject/.yamak-test-locks, and candidate collection requires the owner-approved C:/xampp_new executable/data paths. These source policy constants are intentionally preserved, not made configurable. A different host/checkout needs an explicitly reviewed host policy and its own separately approved local baseline; copying the repo does not transfer local identity approval. The existing approved baseline remains available locally and is not published. This is not a per-feature environment setup requirement on the accepted host.
+
+Backend accepted evidence:26 tests/361 assertions, zero failures/errors/risky. Expo source compatibility accepted; project TypeScript exit2 solely known app-tabs.web.tsx(27,38) /explore TS2322, no B5.9 diagnostics; ESLint exit2 due missing config, no automatic setup/fix. Android Edit UAT EU-01–EU-13 remains Not Run; ENV-04.5-B independently BLOCKED. Source checkpoint is not final runtime acceptance, a main merge or deployment.
+
+Windows batch-launch quoting limitation remains documented: composer.bat may split an alternation-containing --filter at the pipe; equivalent Composer PHP entrypoint preserved the exact GroupB selection. No shell/runner redesign in this checkpoint. Future focused Backend commands keep automatic lock/config/identity gates; no repeated enrollment/provisioning/acceptance per feature.
+## B5.9 source checkpoint — published code receipts (2026-12-12)
+
+This is source checkpoint preservation only: not final Edit Car runtime acceptance, main integration or production deployment. The owner authorized scoped commits/pushes without repeating tests, builds, environment acceptance or database work.
+
+Verified repositories/remotes and unchanged local branch in both: feature/b5.9-edit-car.
+
+| Repository | Commit message | Full SHA |
+| --- | --- | --- |
+| Backend (github.com/ahmadkashami/yamak-backend) | chore(test): establish reusable guarded testing environment | 923f987140ff834a7b0782a9d0bf36bf06797efa |
+| Backend | feat(b5): implement and validate car editing API | 24285241a3909f5134cb073cc723f75ad9def9a0 |
+| Expo (github.com/ahmadkashami/YamakExpo) | chore(env): configure reusable Expo integration environment | 6189c2b88b9971ec6ce8535467c21fd803940db9 |
+| Expo | feat(b5): implement edit car flow | 7a1b0d55e366cda6db7bb7b58e96222a27e34ec3 |
+
+Actual non-force push and independent ls-remote verification succeeded: Backend feature tip24285241a3909f5134cb073cc723f75ad9def9a0; Expo code feature tip7a1b0d55e366cda6db7bb7b58e96222a27e34ec3. A final documentation-only followup `docs(b5): record source checkpoint publication` carries these verified code receipts and publication-safe canonical docs; its own SHA/final remote tip is recorded by Git and the workspace-local final receipt rather than self-referencing its content.
+
+Reviewed explicit allowlists: Backend19 infrastructure files plus6 feature/test/migration files; Expo8 environment files plus4 Edit source files and2 canonical docs. Backend scope includes guarded lifecycle/config/identity/lock manager, safe templates/ignore rules, integration helpers, owner-scoped PATCH/locale/routes/tests and widening migration. Expo scope includes fail-closed public configuration/local CLI scripts/templates/ignore, typed PATCH/shared Add-Edit form/session/list lifecycle and repository docs. Each staged file set matched its allowlist, staged content was checked for secrets and git diff --cached --check passed. Full private allowlists/commit receipts are workspace-local, not published diagnostic artifacts.
+
+Excluded actual .env files, credentials/keys/tokens, approved local baseline, lock/metadata, machine identity artifacts, raw logs/dumps/temp files and vendor/node_modules. Git ignore rules confirmed for real .env variants; baseline remains available locally. Original unredacted repo docs were copied to a local-only checkpoint evidence directory before publication-safe redaction. Full workspace-root environment plan/analysis and execution reports remain local-only; PROJECT_CONTEXT.md and docs/rebuild/REBUILD-PLAN.md are the committed sanitized repository documentation. Accepted source Windows host paths remain unchanged, with portability limitation documented above.
+
+Accepted evidence retained, no rerun: Backend26/26 tests/361 assertions/0 failure-error-risky; Expo compatible source/no B5.9 TypeScript diagnostic, unrelated app-tabs.web.tsx(27,38) TS2322 remains, ESLint blocked by missing configuration. Windows batch filter quoting issue preserved separately; use equivalent Composer PHP entrypoint when needed, not an environment redesign. Android EU-01–EU-13 Not Run, ENV-04.5-B independently BLOCKED, B5.8 eight BLOCKED remain. Future feature tests reuse permanent guarded environment/automatic gates without per-feature provisioning/enrollment/acceptance.
+
+Protected refs verified at code publication: Backend main a701af080f745928475f724d91f660239fbdba97; Expo main fc12b6fcf49c724ffddad1ede3575c7932e966a2; Delete checkpoint15ffaf67f62b8e48e156c1dce07cdbe7dd5a940c. Legacy main248da863e15c0ed24e28a5ad57e7dc4963953c90 unchanged. No merge/rebase/cherry-pick/force push or local-only deletion.
+
+Final acceptance prerequisites remain separately authorized Android runtime UAT with required integration safety gates, resolution/explicit acceptance of static-tool limitations and owner final feature acceptance. No runtime/production status inferred from source publication. Existing Notion card/six statuses retained; ChatGPT manages task updates. STOP after final publication receipt; do not proceed to deployment or UAT.
