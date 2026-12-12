@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './http-client';
+import { apiGet, apiPatch, apiPost } from './http-client';
 
 export type MyCar = {
   id: number;
@@ -35,6 +35,19 @@ export type CreateMyCarResponse = {
   errors: null;
 };
 
+export type UpdateMyCarRequest = {
+  make?: string | null;
+  model?: string | null;
+  year?: string | null;
+};
+
+export type UpdateMyCarResponse = {
+  success: true;
+  message: string;
+  data: MyCar;
+  errors: null;
+};
+
 /** Authenticated GET /api/mobile/v1/user-cars; data is an array, not a paged list. */
 export function getMyCars(): Promise<MyCarsResponse> {
   return apiGet<MyCarsResponse>('user-cars');
@@ -43,4 +56,9 @@ export function getMyCars(): Promise<MyCarsResponse> {
 /** Authenticated POST /api/mobile/v1/user-cars; omitted fields retain server defaults. */
 export function createMyCar(payload: CreateMyCarRequest): Promise<CreateMyCarResponse> {
   return apiPost<CreateMyCarResponse, CreateMyCarRequest>('user-cars', payload);
+}
+
+/** Authenticated partial update; send only changed editable fields. */
+export function updateMyCar(id: number, payload: UpdateMyCarRequest): Promise<UpdateMyCarResponse> {
+  return apiPatch<UpdateMyCarResponse, UpdateMyCarRequest>(`user-cars/${id}`, payload);
 }

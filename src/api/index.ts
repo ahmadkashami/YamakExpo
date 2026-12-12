@@ -31,10 +31,13 @@ export {
 export {
   createMyCar,
   getMyCars,
+  updateMyCar,
   type CreateMyCarRequest,
   type CreateMyCarResponse,
   type MyCar,
   type MyCarsResponse,
+  type UpdateMyCarRequest,
+  type UpdateMyCarResponse,
 } from './user-cars';
 export {
   createServiceRequest,
