@@ -2,6 +2,7 @@ import { Redirect, Slot, usePathname } from 'expo-router';
 
 import { UNAUTHENTICATED_ENTRY_ROUTE, useAuth } from '@/auth';
 import { AuthGateLoading } from '@/components/auth/AuthGateLoading';
+import { FavoritesProvider } from '@/favorites';
 import { UserLocationProvider } from '@/location';
 import { OnboardingProvider, useOnboarding } from '@/onboarding';
 
@@ -40,7 +41,9 @@ function AppProtectedLayout() {
 
   return (
     <UserLocationProvider>
-      <Slot />
+      <FavoritesProvider>
+        <Slot />
+      </FavoritesProvider>
     </UserLocationProvider>
   );
 }

@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { SymbolView } from 'expo-symbols';
+import { useCallback, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth';
@@ -15,9 +16,10 @@ type ProfileMenuItemProps = {
   onPress: () => void;
   testID?: string;
   external?: boolean;
+  icon?: ReactNode;
 };
 
-function ProfileMenuItem({ label, onPress, testID, external = false }: ProfileMenuItemProps) {
+function ProfileMenuItem({ label, onPress, testID, external = false, icon }: ProfileMenuItemProps) {
   return (
     <Pressable
       testID={testID}
@@ -26,7 +28,10 @@ function ProfileMenuItem({ label, onPress, testID, external = false }: ProfileMe
       accessibilityRole="button"
       accessibilityLabel={external ? `${label} (opens in browser)` : label}
     >
-      <Text style={styles.menuLabel}>{label}</Text>
+      {icon ? <View style={styles.menuLabelWithIcon}>
+        {icon}
+        <Text style={styles.menuLabel}>{label}</Text>
+      </View> : <Text style={styles.menuLabel}>{label}</Text>}
       <Text style={styles.chevron}>{'›'}</Text>
     </Pressable>
   );
@@ -44,6 +49,10 @@ export default function ProfileScreen() {
   const handleMyCars = useCallback(() => {
     // Same typed-route fallback as Edit Profile until Expo regenerates routes.
     router.push('/my-cars' as never);
+  }, [router]);
+
+  const handleFavorites = useCallback(() => {
+    router.push('/favorites' as never);
   }, [router]);
 
   // B4.2/B4.3: the single real entry point to the protected Edit Profile route.
@@ -138,6 +147,9 @@ export default function ProfileScreen() {
           testID="menu-edit-profile"
         />
         <ProfileMenuItem label="My Cars" onPress={handleMyCars} testID="menu-my-cars" />
+        <ProfileMenuItem label="Favorites" onPress={handleFavorites} testID="menu-favorites"
+          icon={<SymbolView name={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }}
+            size={20} tintColor={colors.primary} />} />
         <ProfileMenuItem label="Share" onPress={handleShareApp} testID="menu-share" />
         <ProfileMenuItem
           label="About Us"
@@ -236,6 +248,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.title,
     fontWeight: fontWeight.medium,
+  },
+  menuLabelWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   chevron: {
     fontSize: 24,

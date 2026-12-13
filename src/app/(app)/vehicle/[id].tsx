@@ -1,9 +1,11 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SymbolView } from 'expo-symbols';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 
 import type { ApiError, RequestChannel, Service, TrackedServiceRequestData } from '@/api';
+import { useAuth } from '@/auth';
 import { ApiErrorRow } from '@/components/home/ApiErrorRow';
 import { VehiclesList } from '@/components/home/VehiclesList';
 import { ContactBar } from '@/components/vehicle-details/ContactBar';
@@ -11,6 +13,7 @@ import { DriverAvatar } from '@/components/vehicle-details/DriverAvatar';
 import { BackIcon, ShareIcon } from '@/components/vehicle-details/icons';
 import { SafetyCard } from '@/components/vehicle-details/SafetyCard';
 import { VehicleStatusPill } from '@/components/vehicle-details/VehicleStatusPill';
+import { useFavorites } from '@/favorites';
 import { useCreateRequest } from '@/hooks/use-create-request';
 import { useVehicleDetails } from '@/hooks/use-vehicle-details';
 import {
@@ -206,37 +209,74 @@ function Header({
   insets,
   onBack,
   onShare,
+  favorite,
 }: {
   insets: EdgeInsets;
   onBack: () => void;
   onShare?: () => void;
+  favorite?: {
+    selected: boolean;
+    disabled: boolean;
+    busy: boolean;
+    onPress: () => void;
+    error: string | null;
+    onRetry: () => void;
+    retryDisabled: boolean;
+  };
 }) {
   return (
-    <View style={[styles.appBar, { paddingTop: insets.top + spacing.sm }]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-        hitSlop={8}
-        onPress={onBack}
-        style={styles.iconButton}
-      >
-        <BackIcon color={colors.subtitle} size={22} />
-      </Pressable>
-      <Text style={styles.appBarTitle}>Vehicle details</Text>
-      {onShare === undefined ? (
-        <View style={styles.iconButton} />
-      ) : (
+    <>
+      <View style={[styles.appBar, { paddingTop: insets.top + spacing.sm }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Share the YAMAK app"
+          accessibilityLabel="Go back"
           hitSlop={8}
-          onPress={onShare}
+          onPress={onBack}
           style={styles.iconButton}
         >
-          <ShareIcon color={colors.subtitle} size={22} />
+          <BackIcon color={colors.subtitle} size={22} />
         </Pressable>
-      )}
-    </View>
+        <Text style={styles.appBarTitle} numberOfLines={1}>Vehicle details</Text>
+        {favorite ? <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={favorite.selected ? 'Remove from Favorites' : 'Add to Favorites'}
+          accessibilityState={{ selected: favorite.selected, disabled: favorite.disabled, busy: favorite.busy }}
+          disabled={favorite.disabled}
+          onPress={favorite.onPress}
+          style={[styles.favoriteButton, favorite.disabled && styles.favoriteDisabled]}
+        >
+          <SymbolView
+            name={favorite.selected
+              ? { ios: 'heart.fill', android: 'favorite', web: 'favorite' }
+              : { ios: 'heart', android: 'favorite_border', web: 'favorite_border' }}
+            size={22}
+            tintColor={favorite.selected ? colors.primary : colors.subtitle}
+          />
+        </Pressable> : null}
+        {onShare === undefined ? (
+          <View style={styles.iconButton} />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Share the YAMAK app"
+            hitSlop={8}
+            onPress={onShare}
+            style={styles.iconButton}
+          >
+            <ShareIcon color={colors.subtitle} size={22} />
+          </Pressable>
+        )}
+      </View>
+      {favorite?.error ? <View style={styles.favoriteError}>
+        <Text accessibilityRole="alert" style={styles.favoriteErrorText}>{favorite.error}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Retry Favorites action"
+          accessibilityState={{ disabled: favorite.retryDisabled }}
+          disabled={favorite.retryDisabled} onPress={favorite.onRetry}
+          style={[styles.favoriteRetry, favorite.retryDisabled && styles.favoriteDisabled]}>
+          <Text style={styles.favoriteErrorText}>Retry</Text>
+        </Pressable>
+      </View> : null}
+    </>
   );
 }
 
@@ -286,7 +326,7 @@ function VehicleDetailsSkeleton() {
  *
  * Removed as unsupported marketplace content: price, specs grid, Verified /
  * Dealer Certified / MOI claims, rating / transactions / response-time /
- * member-since, ♡ favourite + toast, gallery counter.
+ * member-since and gallery counter. B6.5 adds only the Favorites header action.
  *
  * Legacy functions preserved (redesigned to the approved language): Share
  * (app link), Services (read-only chips), Safety card, Other Vehicles.
@@ -318,6 +358,71 @@ export default function VehicleDetailsScreen() {
   }, [locationStatus, requestLocation, vehicleId]);
 
   const { vehicle, isLoading, error, refetch } = useVehicleDetails(vehicleId);
+  const { user, accessToken } = useAuth();
+  const { isReady: favoritesReady, isLoading: favoritesLoading,
+    isMutationPending: favoritesPending, storageError: favoritesStorageError,
+    isFavorite, toggleFavorite, addFavorite, removeFavorite, retryHydration } = useFavorites();
+  const favoriteScope = useMemo(() => ({ vehicleId, userId: user?.id, accessToken }),
+    [vehicleId, user?.id, accessToken]);
+  const favoriteOperation = useRef<{
+    scope: typeof favoriteScope; active: boolean; pending: boolean;
+  } | null>(null);
+  const [favoriteAttempt, setFavoriteAttempt] = useState<{
+    scope: typeof favoriteScope; desiredMembership: boolean; pending: boolean; error: string | null;
+  } | null>(null);
+
+  useLayoutEffect(() => () => {
+    if (favoriteOperation.current?.scope === favoriteScope) {
+      favoriteOperation.current.active = false;
+    }
+  }, [favoriteScope]);
+  useFocusEffect(useCallback(() => {
+    const operation = { scope: favoriteScope, active: true, pending: false };
+    favoriteOperation.current = operation;
+    setFavoriteAttempt(null);
+    return () => { operation.active = false; };
+  }, [favoriteScope]));
+
+  const favoriteVehicleId = vehicleId !== null &&
+    Number.isSafeInteger(vehicleId) && vehicle?.id === vehicleId && vehicle._id === String(vehicleId)
+    ? vehicleId : null;
+  const confirmedFavorite = favoriteVehicleId !== null && isFavorite(favoriteVehicleId);
+  const currentFavoriteAttempt = favoriteAttempt?.scope === favoriteScope ? favoriteAttempt : null;
+  const favoriteBusy = favoritesPending || Boolean(currentFavoriteAttempt?.pending);
+  const favoriteDisabled = favoriteVehicleId === null || isLoading || error !== null ||
+    !favoritesReady || favoriteBusy;
+
+  async function changeFavorite(desiredMembership: boolean, retry = false) {
+    const operation = favoriteOperation.current;
+    if (!operation?.active || operation.scope !== favoriteScope || operation.pending || favoriteDisabled ||
+        favoriteVehicleId === null) return;
+    operation.pending = true;
+    setFavoriteAttempt({ scope: favoriteScope, desiredMembership, pending: true, error: null });
+    try {
+      if (retry) {
+        await (desiredMembership ? addFavorite(favoriteVehicleId) : removeFavorite(favoriteVehicleId));
+      } else {
+        await toggleFavorite(favoriteVehicleId);
+      }
+      if (operation.active && favoriteOperation.current === operation) setFavoriteAttempt(null);
+    } catch {
+      if (operation.active && favoriteOperation.current === operation) {
+        setFavoriteAttempt({ scope: favoriteScope, desiredMembership, pending: false,
+          error: 'Favorites could not be saved. Your confirmed selection is unchanged.' });
+      }
+    } finally {
+      operation.pending = false;
+    }
+  }
+
+  const favoriteError = !favoritesReady ? favoritesStorageError?.message ?? null
+    : currentFavoriteAttempt?.error ?? null;
+  function retryFavorite() {
+    if (!favoritesReady) retryHydration();
+    else if (currentFavoriteAttempt?.error) {
+      void changeFavorite(currentFavoriteAttempt.desiredMembership, true);
+    }
+  }
   const {
     submitTracked,
     startNewTrackedRequest,
@@ -838,7 +943,12 @@ export default function VehicleDetailsScreen() {
 
   return (
     <View style={styles.screen}>
-      <Header insets={insets} onBack={goBack} onShare={() => void handleShare()} />
+      <Header insets={insets} onBack={goBack} onShare={() => void handleShare()}
+        favorite={{ selected: confirmedFavorite, disabled: favoriteDisabled, busy: favoriteBusy,
+          onPress: () => { void changeFavorite(!confirmedFavorite); },
+          error: favoriteError, onRetry: retryFavorite,
+          retryDisabled: favoriteBusy || favoritesLoading ||
+            (favoritesReady && (favoriteVehicleId === null || isLoading || error !== null)) }} />
 
       {isLoading ? (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -1051,6 +1161,30 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  favoriteButton: {
+    width: 44,
+    height: 44,
+    marginEnd: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  favoriteDisabled: { opacity: 0.5 },
+  favoriteError: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  favoriteErrorText: { ...typography.body, color: colors.error, flexShrink: 1 },
+  favoriteRetry: {
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
