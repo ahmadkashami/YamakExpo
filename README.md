@@ -1,5 +1,10 @@
 # Welcome to your Expo app 👋
 
+## Project documentation and manual validation
+
+Use [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) as the authoritative plan and [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) for verified context. Manual testing is owner-executed using the existing permanent environment/accounts/data. Automated tests are removed from the default workflow. Agents must not access databases or run database-dependent commands. Historical reports retain their original results.
+
+
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
 ## Get started
