@@ -37,6 +37,11 @@ yarn-error.*
 !.env.example
 !.env.*.example
 
+# Firebase / push credentials (local only; never commit)
+google-services.json
+GoogleService-Info.plist
+
+
 # typescript
 *.tsbuildinfo
 

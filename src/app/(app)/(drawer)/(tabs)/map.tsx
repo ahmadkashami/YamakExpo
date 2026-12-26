@@ -14,6 +14,7 @@ import { UserLocationMarker, VehicleMarker } from '@/components/map/MapMarkers';
 import { useMapVehicles } from '@/hooks/use-map-vehicles';
 import { useServices } from '@/hooks/use-services';
 import { useUserLocation } from '@/location';
+import { useNotifications } from '@/notifications';
 import { colors, radius, spacing } from '@/theme';
 import { haversineDistanceKm } from '@/utils/distance';
 import { vehicleMarkerCoordinate } from '@/utils/vehicle-marker';
@@ -80,6 +81,7 @@ export default function MapScreen() {
   const { vehicles, isLoading: vehiclesLoading, error: vehiclesError, refetch: refetchVehicles } =
     useMapVehicles(selectedServiceId);
   const { status: locationStatus, coords: userCoords, requestLocation } = useUserLocation();
+  const { unreadCount } = useNotifications();
 
   const mapRef = useRef<MapView>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
@@ -96,8 +98,18 @@ export default function MapScreen() {
     navigation.dispatch({ type: 'OPEN_DRAWER' });
   }, [navigation]);
 
+  const openNotifications = useCallback(() => {
+    router.push('/notifications' as never);
+  }, [router]);
+
+  const showUnreadBadge = unreadCount !== null && unreadCount > 0;
+  const unreadBadgeText = unreadCount !== null && unreadCount > 99 ? '99+' : String(unreadCount ?? 0);
+  const notificationsLabel = showUnreadBadge
+    ? `Notifications, ${unreadCount} unread`
+    : 'Notifications';
+
   // One explicit location request on first open (the shared provider never
-  // auto-requests — mounting any screen must not prompt). The approved
+  // auto-requests - mounting any screen must not prompt). The approved
   // prototype's demo state IS the permission card, which this surfaces.
   const requestedLocationRef = useRef(false);
   useEffect(() => {
@@ -213,12 +225,24 @@ export default function MapScreen() {
         <Text style={styles.appBarTitle}>Map</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Notifications"
-          // Notifications screen is out of scope — no badge, no fake data.
-          onPress={() => {}}
+          accessibilityLabel={notificationsLabel}
+          onPress={openNotifications}
           style={styles.iconButton}
         >
-          <Text style={styles.iconText}>🔔</Text>
+          <View style={styles.notificationIconWrap}>
+            <Text style={styles.iconText}>🔔</Text>
+            {showUnreadBadge ? (
+              <View style={styles.badge}>
+                <Text
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={styles.badgeText}
+                >
+                  {unreadBadgeText}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </Pressable>
       </View>
 
@@ -338,6 +362,30 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '600',
     color: colors.title,
+  },
+  notificationIconWrap: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -8,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: colors.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: '700',
+    color: colors.brandText,
   },
   appBarTitle: {
     flex: 1,

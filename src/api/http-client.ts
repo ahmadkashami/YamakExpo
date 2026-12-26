@@ -1,7 +1,18 @@
 import { getAccessToken } from '@/auth/auth-storage';
+import { getEffectiveAccessToken } from '@/notifications/push-safety';
 
 import { ApiError, extractBackendMessage } from './api-error';
 import { buildApiUrl } from './config';
+
+type UnauthorizedHandler = (
+  error: ApiError,
+  failedAccessToken: string | null,
+) => void | Promise<void>;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler;
+}
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -39,15 +50,17 @@ export async function apiRequest<TResponse, TBody = never>(
   path: string,
   options: ApiRequestOptions<TBody> = {},
 ): Promise<TResponse> {
-  const { method = 'GET', body, headers, signal } = options;
+  const { method = 'GET', body, signal } = options;
   const url = buildApiUrl(path);
   const accessToken = await getAccessToken();
+  const requestHeaders = buildRequestHeaders(options, accessToken);
+  const effectiveAccessToken = getEffectiveAccessToken(accessToken, requestHeaders);
 
   let response: Response;
   try {
     response = await fetch(url, {
       method,
-      headers: buildRequestHeaders(options, accessToken),
+      headers: requestHeaders,
       ...(body === undefined ? null : { body: JSON.stringify(body) }),
       ...(signal === undefined ? null : { signal }),
     });
@@ -59,11 +72,19 @@ export async function apiRequest<TResponse, TBody = never>(
   const parsedBody = parseJsonBody(responseText);
 
   if (!response.ok) {
-    throw ApiError.http({
+    const error = ApiError.http({
       status: response.status,
       body: parsedBody,
       message: extractBackendMessage(parsedBody),
     });
+    if (response.status === 401 && unauthorizedHandler) {
+      try {
+        // Token used by this exact request, not the currently stored token:
+        // delayed 401s must never clear a newer authenticated session.
+        await unauthorizedHandler(error, effectiveAccessToken);
+      } catch { /* auth handler must not mask API error */ }
+    }
+    throw error;
   }
 
   return parsedBody as TResponse;

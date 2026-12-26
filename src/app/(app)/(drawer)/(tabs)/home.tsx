@@ -9,6 +9,7 @@ import { ServicesList } from '@/components/home/ServicesList';
 import { VehiclesList } from '@/components/home/VehiclesList';
 import { ViewMap } from '@/components/home/ViewMap';
 import { useUserLocation } from '@/location';
+import { useNotifications } from '@/notifications';
 import { colors, spacing } from '@/theme';
 
 /**
@@ -47,6 +48,7 @@ export default function Home() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { status: locationStatus, requestLocation } = useUserLocation();
+  const { unreadCount } = useNotifications();
 
   // A7.2: the app-bar ☰ opens the drawer. The action is dispatched from this
   // tab screen and bubbles up to the parent Drawer navigator (react-navigation
@@ -54,6 +56,16 @@ export default function Home() {
   const openDrawer = useCallback(() => {
     navigation.dispatch({ type: 'OPEN_DRAWER' });
   }, [navigation]);
+
+  const openNotifications = useCallback(() => {
+    router.push('/notifications' as never);
+  }, [router]);
+
+  const showUnreadBadge = unreadCount !== null && unreadCount > 0;
+  const unreadBadgeText = unreadCount !== null && unreadCount > 99 ? '99+' : String(unreadCount ?? 0);
+  const notificationsLabel = showUnreadBadge
+    ? `Notifications, ${unreadCount} unread`
+    : 'Notifications';
 
   // One explicit location request on first open, the same single-shot pattern
   // already runtime-verified in `/map` and `/vehicle/[id]`. The shared provider
@@ -98,10 +110,9 @@ export default function Home() {
 
   return (
     <View style={styles.screen}>
-      {/* Minimal A7.2 header: the ☰ drawer trigger only, in the Map app-bar
-          geometry. The approved Home header (brand pill / greeting / bell) is
-          step 2 of YAMAK-SCREEN-010 and stays out of scope here — this is the
-          smallest functional drawer access, not a Home redesign. */}
+      {/* Minimal A7.2 header in the Map app-bar geometry, plus the B7.5a
+          notification bell on the right using the shared unread count. The
+          approved Home header (brand pill / greeting) remains out of scope. */}
       <View style={[styles.appBar, { paddingTop: insets.top + spacing.sm }]}>
         <Pressable
           accessibilityRole="button"
@@ -110,6 +121,27 @@ export default function Home() {
           style={styles.iconButton}
         >
           <Text style={styles.iconText}>☰</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={notificationsLabel}
+          onPress={openNotifications}
+          style={styles.iconButton}
+        >
+          <View style={styles.notificationIconWrap}>
+            <Text style={styles.iconText}>🔔</Text>
+            {showUnreadBadge ? (
+              <View style={styles.badge}>
+                <Text
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={styles.badgeText}
+                >
+                  {unreadBadgeText}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </Pressable>
       </View>
 
@@ -156,6 +188,30 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '600',
     color: colors.title,
+  },
+  notificationIconWrap: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -8,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: colors.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: '700',
+    color: colors.brandText,
   },
   // Legacy `HomeScreen` used `contentContainerStyle={{ flexGrow: 1 }}` so the
   // last section could sit flush when the content is short.

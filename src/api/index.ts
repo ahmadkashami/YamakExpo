@@ -28,6 +28,22 @@ export {
   type ProfileUser,
   type UpdateProfileRequest,
 } from './profile';
+// B7.4: authenticated notification inbox contract. No push/device API is exposed.
+export {
+  getMyNotifications,
+  getNotificationsUnreadCount,
+  markAllNotificationsRead,
+  markNotificationRead,
+  NOTIFICATIONS_PAGE_SIZE,
+  type MarkAllReadResponse,
+  type MarkNotificationReadResponse,
+  type NotificationsEnvelope,
+  type NotificationsListData,
+  type NotificationsListResponse,
+  type NotificationsMetaData,
+  type UnreadCountResponse,
+  type UserNotification,
+} from './notifications';
 export {
   createMyCar,
   getMyCars,

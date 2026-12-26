@@ -33,20 +33,38 @@ function parseStoredUser(raw: string | null): RegisteredUser | null {
   }
 }
 
-export async function clearSession(): Promise<void> {
+// Keep an older cleanup from deleting credentials written by a newer login.
+let sessionWrite: Promise<void> = Promise.resolve();
+
+function writeSession(action: () => Promise<void>): Promise<void> {
+  const result = sessionWrite.then(action);
+  sessionWrite = result.catch(() => {});
+  return result;
+}
+
+async function clearStoredSession(): Promise<void> {
   await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
   await SecureStore.deleteItemAsync(AUTH_USER_KEY);
 }
 
-export async function saveSession(session: StoredSession): Promise<void> {
-  await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, session.accessToken);
+export function clearSession(expectedAccessToken?: string | null): Promise<void> {
+  return writeSession(async () => {
+    if (expectedAccessToken !== undefined
+      && await SecureStore.getItemAsync(ACCESS_TOKEN_KEY) !== expectedAccessToken) return;
+    await clearStoredSession();
+  });
+}
 
-  try {
-    await SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(session.user));
-  } catch (error) {
-    await clearSession();
-    throw error;
-  }
+export function saveSession(session: StoredSession): Promise<void> {
+  return writeSession(async () => {
+    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, session.accessToken);
+    try {
+      await SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(session.user));
+    } catch (error) {
+      await clearStoredSession();
+      throw error;
+    }
+  });
 }
 
 /**
@@ -61,7 +79,7 @@ export async function saveUserSnapshot(user: RegisteredUser): Promise<void> {
     throw new Error('A saved user snapshot requires an email');
   }
 
-  await SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(user));
+  await writeSession(() => SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(user)));
 }
 
 export async function loadSession(): Promise<StoredSession | null> {

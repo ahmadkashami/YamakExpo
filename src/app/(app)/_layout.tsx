@@ -4,6 +4,7 @@ import { UNAUTHENTICATED_ENTRY_ROUTE, useAuth } from '@/auth';
 import { AuthGateLoading } from '@/components/auth/AuthGateLoading';
 import { FavoritesProvider } from '@/favorites';
 import { UserLocationProvider } from '@/location';
+import { NotificationsProvider, PushRegistrationBridge } from '@/notifications';
 import { OnboardingProvider, useOnboarding } from '@/onboarding';
 
 const ONBOARDING_ROUTE = '/onboarding';
@@ -41,9 +42,12 @@ function AppProtectedLayout() {
 
   return (
     <UserLocationProvider>
-      <FavoritesProvider>
-        <Slot />
-      </FavoritesProvider>
+      <NotificationsProvider>
+        <PushRegistrationBridge />
+        <FavoritesProvider>
+          <Slot />
+        </FavoritesProvider>
+      </NotificationsProvider>
     </UserLocationProvider>
   );
 }

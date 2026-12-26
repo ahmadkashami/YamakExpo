@@ -1,19 +1,9 @@
 import type { ConfigContext } from 'expo/config';
 
 /**
- * Dynamic Expo config — the ONLY responsibility is to add the
- * `react-native-maps` config plugin, fed from environment variables.
- *
- * `app.json` remains the static source of truth for every other value:
- * Expo evaluates this file with `config` set to the resolved `app.json`
- * content, and we re-emit it wholesale (spread), so all existing keys —
- * name, slug, version, orientation, icon, scheme, userInterfaceStyle,
- * ios/android/web settings, plugins, experiments, location permissions,
- * splash config — are preserved byte-for-byte via the spread.
- *
- * No key is ever hardcoded here: when an env var is absent the option is
- * `undefined`, and the react-native-maps plugin treats falsy options as
- * "not set" (safe no-op) for the platform that has no key.
+ * Preserve app.json settings while adding environment-backed Maps keys
+ * and the Android Firebase file path. EAS supplies GOOGLE_SERVICES_JSON;
+ * local development reuses the existing secure file outside the repository.
  */
 const mapsPlugin = [
   'react-native-maps',
@@ -25,5 +15,11 @@ const mapsPlugin = [
 
 export default ({ config }: ConfigContext) => ({
   ...config,
+  android: {
+    ...config.android,
+    googleServicesFile:
+      process.env.GOOGLE_SERVICES_JSON ||
+      'D:/AALYASSIN/SecureCredentials/YAMAK/Dev/Android/google-services.json',
+  },
   plugins: [...(config.plugins ?? []), mapsPlugin],
 });

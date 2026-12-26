@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "YamakExpoNew",
+    "name": "Yamak",
     "slug": "YamakExpoNew",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -22,7 +22,8 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
       ]
     },
     "web": {
@@ -45,11 +46,26 @@
         {
           "locationWhenInUsePermission": "YAMAK uses your location to find nearby roadside service providers and show you the closest help."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#208AEF",
+          "defaultChannel": "yamak-default"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "03fb0a92-f7e5-42f1-ae28-210dca989584"
+      }
+    },
+    "owner": "alkashami"
   }
 }
