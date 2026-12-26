@@ -1,5 +1,81 @@
 # Project Context
 
+## Local Git checkpoint (2026-12-26)
+
+- Owner authorized reviewed pending changes and documentation to be committed locally on existing `main` branches; no push/merge/rebase/reset/branch changes or B8 work. Historical cleanup/no-commit text is superseded only for this checkpoint.
+- Implementation commits: Expo `6b924ae93d14fb0ae272f2d616d91ca241614034`; Backend `6e35acfb3d7860b48ce1a285db005527727b24c2`. Documentation acceptance is recorded separately in the containing documentation commit. Dashboard, Drivers and legacy Mobile had no pending changes.
+- B7.6f: Completed — Owner Accepted (implementation only); existing iOS mocked tests 16/16 PASS; physical iPhone verification Not Run; IOS-01/IOS-02 Deferred; B8 Pending. Existing TS2322 and absent ESLint tooling/config remain; no accepted tests repeated or runtime/deployment pass inferred.
+- Explicit reviewed path/index checks, sensitive-content review and whitespace checks Passed. No credentials, local env files, generated native/build artifacts or temporary logs committed. Expo debug.log retained untracked/unchanged. No application source changes, database operations, builds or environment recreation in this checkpoint. STOP after local verification.
+
+## B7.6f — Completed — Owner Accepted (implementation only, 2026-12-26)
+
+- **Completed — Owner Accepted (implementation only); physical iPhone verification Not Run.** Supersedes earlier preparation/blocked-development wording. Owner has an iPhone but no Apple Developer membership. Overall B7.6f runtime acceptance remains open.
+- Name `Yamak`, bundle `com.yamak.assist`, existing Expo identity and development/internal device profile retained. Authenticated iOS permission prompting uses existing helpers only while undetermined; session cleanup prevents stale follow-up. Native iOS provisional permission now maps to existing `provisional` state for reads/requests; registration explicitly uses the iOS bundle. Android behavior, API contracts, architecture and dependencies preserved.
+- Validation: iOS mocked tests **16/16 PASS** (existing evidence; not rerun at checkpoint); syntax checks Passed; resolved config/configured-plugin iOS introspection Passed, including generated `aps-environment: development` without writing native files. No extra entitlement/background mode needed. Full typecheck Failed only on existing app-tabs.web.tsx(27,38) TS2322; lint Blocked by absent ESLint tooling/config. No live push, build, database access, accepted Android rerun or Git publication. Detailed evidence in PROJECT_PLAN.md.
+- **IOS-01 Deferred:** owner obtains Apple Developer membership, APNs/signing/capability setup and iPhone enrollment, reusing valid credentials where available. **IOS-02 Deferred:** safe access to the existing integration backend, build/install and physical iPhone push UAT. Existing loopback-only API guard remains intact; route-specific configuration changes belong to IOS-02. Both tasks already exist in Notion; no duplicate created or remote status changed here.
+- Current state: credential-independent iOS push implementation owner-accepted and saved in local implementation commit `6b924ae93d14fb0ae272f2d616d91ca241614034`. **B8: Pending**; not started. Next recommended development: separately authorize **B8 source analysis — Privacy & policy, Contact us, Join us (SCREEN-020/019/021)**, per existing feature order. IOS-01/IOS-02 and Push By Topic owner UAT remain separate; no physical iOS pass or full closure implied.
+
+## B7 — Push By Topic Integration, Phase 2 implementation (2026-12-22, backend)
+
+- Backend-only implementation in `yamak-backend`: `sendToTopic` allowlists `yamak-all` and uses `UserNotificationDeliveryService` to create one `type='all'` / `app_user_id=null` inbox parent and fan out to deliverable `AppPushInstallation` rows; legacy FCM topic send removed from this endpoint. No Expo source/build, DB, live push or Git changes.
+- Existing Expo inbox, read receipts and Home/Map bells handle broadcast rows unchanged; no client topic subscription or new provider. Owner live UAT Not Run (steps in `yamak-backend/docs/PROJECT_PLAN.md`).
+- Pending: iOS push setup and verification; App display name: Yamak (`app.json` still `YamakExpoNew`). B7.5a Home Notification Bell: owner UAT Passed / closed 2026-12-22.
+
+## B7 — Push By Topic Integration, Phase 1 source analysis (2026-12-22)
+
+- Status: **SOURCE ANALYSIS COMPLETE**; no code, database, HTTP, send, rebuild or Git changes. STOP before implementation; historical B7.6e/B7.5a records below are evidence.
+- Current topic path is dashboard-only legacy FCM: `yamak-dashboard/src/views/notifications/PushByTopic.vue` → `useNotification.js` (hardcoded `topic: "yamak-all"`, Title/Body only) → `notificationActions.js::pushNotificationsTopic` → `POST /api/dashboard/v1/notifications/topics` (`routes/api_dashboard.php`) → `NotificationController::sendToTopic` → `FirebaseNotificationService::sendToTopic`. It returns the raw FCM response and stores no inbox row.
+- Subscription: legacy `yamak-mobile/src/notification/useNotification.ts` subscribes `yamak-all` (BR-004); `YamakExpoNew` has no topic subscription or Firebase messaging. Expo push is per-token via `app_push_installations` / `UserNotificationDeliveryService`, so topic sends do not reach B7.6e Android installations today.
+- Canonical inbox already handles broadcasts: one `user_notifications` parent with `type='all'` (`app_user_id=null`), visible via `UserNotificationController::visibleNotifications()` (`type='all' OR app_user_id=user.id`), with per-user `user_notification_reads` for `mine`, `unread-count`, `mark-read` and `mark-all`; Expo renders it via shared `NotificationsProvider` and Home/Map bells.
+- KISS recommendation: keep Dashboard UI/route/payload unchanged, allowlist `yamak-all`, create one `type='all'` `UserNotification` parent and fan out only to `AppPushInstallation::scopeDeliverable()` via a minimal `UserNotificationDeliveryService` broadcast branch reusing `deliverToInstallation()` (idempotent per installation), with no `sendToTopic` call, migration, new table/provider or client topic subscription. Guard against duplicate FCM+Expo sends, free-form unauthorized topics and shared `is_read` mutation on broadcast rows.
+- Full analysis, risk list and manual UAT design in `PROJECT_PLAN.md`. Historical Phase 1 record; Phase 2 implemented above, pending owner live UAT. Pending: iOS push setup and verification; App display name: Yamak (`app.json` still `YamakExpoNew`).
+
+## B7.5a — Home Notification Action & Unread Badge (2026-12-22)
+
+- Status: **IMPLEMENTED / OWNER UAT PASSED / CLOSED** (owner-reported 2026-12-22); no accepted test repeated here.
+- Implemented in `src/app/(app)/(drawer)/(tabs)/home.tsx`: bell added at the top-right of the Home app bar, matching `map.tsx` icon, styles, accessibility labels, hidden badge text and `/notifications` navigation. Uses shared `useNotifications().unreadCount` from the single `(app)` layout provider; no duplicate state, polling, API, dependency or notification provider.
+- Badge rules preserved: hidden for `null`/zero unread, capped at `99+`; Home and Map badges stay synchronized through the shared provider after individual/Mark All reads. Home ☰ drawer trigger, layout, sections and navigation unchanged; `map.tsx` and provider untouched.
+- Focused validation was 0 TypeScript transpile syntax diagnostics on `home.tsx` and clean `git diff --check`; no native rebuild, DB access, Git history change or runtime acceptance claim from static checks. Owner manual UAT steps remain recorded in `PROJECT_PLAN.md`.
+- Pending follow-ups remain: iOS push setup and verification; App display name: Yamak (`app.json` still `YamakExpoNew`); Push By Topic live owner UAT (Phase 2 implemented at top).
+
+## B7.6e — Final Android Push Closure (2026-12-22)
+
+- Status: **ANDROID SCOPE CLOSED / OWNER UAT PASSED**. Supersedes earlier B7.6e pending/stop text for Android push and Maps runtime scope only; historical sections below remain evidence. STOP after closure; no rebuild, accepted-test rerun, database access or Git history change.
+- Owner UAT confirmed: Google Maps rendering; device and Expo push token registration; Dashboard **Push To User**; Android push reception and inbox display; individual and **Mark All** read actions; unread badge updates; background push reception and notification tap navigation.
+- Temporary diagnostic artifacts removed: `src/notifications/PushDiagnostics.tsx` deleted; `PushDiagnostics` import/header removed from `src/app/(app)/notifications.tsx`; diagnostic gate/state/accessor/observer calls and `diagnostics` debug field removed from `src/notifications/push-installation.ts`. Registration, revocation, logout safety, `emit()`, `subscribePushRegistration()` and `getPushDebugState()` behavior preserved; test data, environment config and safety guards unchanged.
+- Validation: focused static checks only (no diagnostic references in `src/`, 0 TypeScript transpile syntax diagnostics on modified files, `git diff --check` clean). No app rebuild, automatic/accepted test rerun, DB access, live push or Git history change.
+- Preserved limitations: offline logout revocation best-effort only; no receipt polling; provider ticket acceptance is not OS delivery proof; Google-side Maps key validity/restrictions/console Maps SDK status NOT VERIFIED / owner-only; unchanged unrelated `app-tabs.web.tsx(27,38)` TS2322 baseline and absent local ESLint config. Notion remains ChatGPT-managed.
+- Explicitly pending (not in Android closure): iOS push setup and verification; App display name: Yamak (`app.json` still `YamakExpoNew`); Push By Topic live owner UAT (Phase 2 implemented at top). Home notification bell passed owner UAT and closed in B7.5a above.
+
+## B7.6e — Dashboard Push To User integration (2026-12-22, backend)
+
+- Owner confirmed Maps works, Notifications screen opens, and `Test App User` has one active Android installation with a nonempty Expo push token. Backend `NotificationController::sendToUser` now uses `UserNotificationDeliveryService` and canonical `AppPushInstallation::scopeDeliverable()`; no Expo source/build changes, no push sent by that backend-only task. Owner Dashboard Push To User UAT **Passed**; details in `yamak-backend/docs/PROJECT_PLAN.md`.
+
+## B7.6e — Google Maps key blocker (2026-12-22)
+
+- Running `com.yamak.assist/.MainActivity` on `emulator-5554` crashes with `IllegalStateException: API key not found` (`androidmapsapi-ula-1`). Installed APK pulled read-only (`installed-com.yamak.assist-20261222.apk`, 279,969,727 B, SHA-256 `50DA23A3…A0C529`, `lastUpdateTime 2026-12-20 22:01:51`) has **no** `com.google.android.geo.API_KEY` meta-data, but has Firebase messaging, `DevLauncherActivity` and `exp+yamakexponew` scheme.
+- Local `.env`, generated `android/app/src/main/AndroidManifest.xml` and older `YamakExpoNew/android/app/build/outputs/apk/debug/app-debug.apk` (SHA-256 `4EB3D7FD…19BE5`) share one 39-char key (masked equality only). Root cause: key absent from the newer build environment; the falsy-guarded `react-native-maps` plugin skipped injection. Google-side key validity/restrictions/console Maps SDK status NOT VERIFIED (owner-only); emulator Maps Dynamite SDK is present.
+- Fix (pending owner approval at investigation time): reuse the existing key in the build environment (local `.env` or EAS build variable) and authorize one rebuild/install of the development-client profile; no key regeneration. Reusing the older `app-debug.apk` fixes Maps only and regresses B7.6e Firebase/dev-client readiness. Owner UAT 2026-12-22 confirmed Google Maps rendering; runtime blocker resolved without key regeneration, while Google-side key validity/restrictions/console status remain NOT VERIFIED / owner-only.
+
+## B7.6e — Temporary push diagnostics (2026-12-20)
+
+- Implemented owner-authorized temporary Notifications header under `__DEV__ && APP_ENV === 'integration'`. Reuses existing debug state/registration; no additional network or permission behavior. Shows permission, acquisition, backend request status and sanitized error category; explicit private reveal supports native long-press Copy. Token stays in gated memory, never logs/reports; owner clears OS clipboard after use. Reveal hides on background/session change/unmount.
+- Files: `src/notifications/{push-installation.ts,PushDiagnostics.tsx}`, `src/app/(app)/notifications.tsx`; owner instructions/removal checklist in `PROJECT_PLAN.md`. Required removal after manual verification, pending separate owner instruction; preserve original registration/debug behavior and unrelated application changes.
+- Validation: source review only; typecheck Blocked by unconfigured Node shim, lint Blocked by missing local ESLint. Owner runtime/manual verification Not Run in that diagnostics task. No database, backend, API/provider calls, tests, scripts, dependencies or Git mutations. Historical record only: these temporary diagnostics were removed 2026-12-22 after owner UAT confirmation; see the final Android closure section above.
+
+## B7.6e — Android Firebase configuration: development environment (2026-12-20)
+
+- Status: configuration source complete; STOP before EAS build. This owner-authorized configuration-only continuation supersedes the earlier cleanup/checkpoint stop for this bounded task. No feature/runtime continuation is authorized.
+- Reviewed existing `app.config.ts`: `android.googleServicesFile` already prefers `process.env.GOOGLE_SERVICES_JSON`, then the existing secure local file `D:/AALYASSIN/SecureCredentials/YAMAK/Dev/Android/google-services.json`. Reused unchanged; no file copied into the repository.
+- Changed only `eas.json` application configuration: added `build.development.environment: "development"`. Existing `developmentClient: true`, internal distribution, other build profiles, integrations, API configuration, notification implementation and iOS settings remain unchanged.
+- Owner-confirmed evidence: the secure local JSON contains Android package `com.yamak.assist`; `GOOGLE_SERVICES_JSON` already exists with secret visibility in the EAS development environment. Local file existence independently verified without displaying/reading credential contents. Remote variable presence/type/value and build-runner availability were not independently inspected. No upload, regeneration, new Firebase project/environment/tool/script or remote change performed.
+- The existing EAS variable must be a **File** variable providing the uploaded file path (secret visibility alone does not establish file type). This is a prerequisite, not a request to recreate or re-upload it. The Windows fallback supports local evaluation; cloud availability is not established until a separately authorized build. References: [EAS environment selection](https://docs.expo.dev/eas/environment-variables/usage/), [file variable types](https://docs.expo.dev/eas/environment-variables/#variable-types).
+- Lightweight validation Passed: EAS JSON parses; development profile selects development; existing dynamic app config evaluates with zero syntax diagnostics and resolves the environment path or secure local fallback; Android package remains `com.yamak.assist`; notification plugin/iOS config retained. No config/secret payload printed. Hash review confirms unrelated existing files were preserved.
+- Typecheck Failed only on the known unchanged `src/components/app-tabs.web.tsx(27,38)` TS2322 (`/explore` route). Lint Blocked by the existing absent local ESLint entrypoint/configuration; no tools installed. No automated tests, database access, app startup, native/EAS build, credential retrieval, commit or push.
+- Manual acceptance: Not Run. Prerequisite: separately authorized development build using the existing profile/environment/file variable. Expected: Android Firebase file resolves for `com.yamak.assist`; notification/device runtime acceptance remains separate. No test account needed for this configuration-only check. Owner runtime results must be recorded when supplied, not inferred from configuration evaluation.
+- Current state / next step: configuration-only work complete; STOP for owner review before any EAS build. Future iOS support and existing B7.6e/B7.6f application changes are preserved. Notion remains ChatGPT-managed; no update made here.
+
+
 ## Cleanup acceptance checkpoint
 
 2026-12-20: owner accepted cleanup/consolidation with documented limitations and authorized selective local cleanup/documentation commits only. Existing application work remains uncommitted. See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the current checkpoint scope. STOP after the checkpoint for owner review; no B7.6e continuation, database access or automated testing.
@@ -11,10 +87,11 @@ The [canonical project plan](PROJECT_PLAN.md) contains the current owner-approve
 
 ## Current state and next step
 
-- Cleanup and documentation consolidation: implemented; verification is recorded in the cleanup report.
-- Owner/runtime acceptance: Not Run in this task. Historical feature statuses and limitations are preserved below/in linked records.
-- B7.6e/B7.6f work: preserved; no runtime continuation authorized.
-- Next step: owner review of cleanup results. STOP until acceptance; no automatic feature work or database operations.
+- Cleanup/consolidation: owner-accepted with documented limitations; selective local Git checkpoint complete.
+- Current task: B7.6e Android Firebase configuration complete at source level; EAS development environment explicitly selected.
+- Existing Firebase env/local fallback, integration API configuration, notification work and future iOS support preserved.
+- Limitations: remote file-variable type/build availability not independently verified; runtime/device acceptance Not Run. Existing TypeScript/lint limitations remain.
+- Next step: STOP for owner review before any separately authorized EAS build. No database access, automated tests or Git publication.
 
 ## Latest meaningful change
 
