@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth';
@@ -9,6 +9,7 @@ import { fontWeight } from '@/theme/typography';
 import { spacing } from '@/theme/spacing';
 
 const YAMAK_WEBSITE_URL = 'https://yamak-kw.com';
+const PRIVACY_POLICY_URL = 'https://yamak-kw.com/privacy';
 const POWERED_BY_YAMAK_URL = 'https://yamak-kw.com';
 
 type ProfileMenuItemProps = {
@@ -16,14 +17,17 @@ type ProfileMenuItemProps = {
   onPress: () => void;
   testID?: string;
   external?: boolean;
+  disabled?: boolean;
   icon?: ReactNode;
 };
 
-function ProfileMenuItem({ label, onPress, testID, external = false, icon }: ProfileMenuItemProps) {
+function ProfileMenuItem({ label, onPress, testID, external = false, disabled = false, icon }: ProfileMenuItemProps) {
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      disabled={disabled}
+      accessibilityState={{ disabled, busy: disabled }}
       style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
       accessibilityRole="button"
       accessibilityLabel={external ? `${label} (opens in browser)` : label}
@@ -40,6 +44,8 @@ function ProfileMenuItem({ label, onPress, testID, external = false, icon }: Pro
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const router = useRouter();
+  const openingPrivacyRef = useRef(false);
+  const [isOpeningPrivacy, setIsOpeningPrivacy] = useState(false);
 
   // B3.4: the single real entry point to the protected My Requests list.
   const handleMyRequests = useCallback(() => {
@@ -97,11 +103,28 @@ export default function ProfileScreen() {
       const canOpen = await Linking.canOpenURL(url);
       if (canOpen) {
         await Linking.openURL(url);
+        return true;
       }
     } catch (error) {
       console.warn('Failed to open URL', error);
     }
+    return false;
   }, []);
+
+  const handlePrivacyPolicy = useCallback(async () => {
+    if (openingPrivacyRef.current) return;
+    openingPrivacyRef.current = true;
+    setIsOpeningPrivacy(true);
+    try {
+      const opened = await handleOpenUrl(PRIVACY_POLICY_URL);
+      if (!opened) {
+        Alert.alert('Privacy & Policy', 'Unable to open the browser. Please try again.');
+      }
+    } finally {
+      openingPrivacyRef.current = false;
+      setIsOpeningPrivacy(false);
+    }
+  }, [handleOpenUrl]);
 
   const handleAboutUs = useCallback(() => {
     void handleOpenUrl(YAMAK_WEBSITE_URL);
@@ -155,6 +178,13 @@ export default function ProfileScreen() {
           icon={<SymbolView name={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }}
             size={20} tintColor={colors.primary} />} />
         <ProfileMenuItem label="Contact Us" onPress={handleContactUs} testID="menu-contact-us" />
+        <ProfileMenuItem
+          label="Privacy & Policy"
+          onPress={handlePrivacyPolicy}
+          external
+          disabled={isOpeningPrivacy}
+          testID="menu-privacy-policy"
+        />
         <ProfileMenuItem label="Share" onPress={handleShareApp} testID="menu-share" />
         <ProfileMenuItem
           label="About Us"

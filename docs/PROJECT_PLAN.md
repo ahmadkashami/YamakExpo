@@ -1,3 +1,74 @@
+## B8.6 — Privacy & Policy final acceptance and local Git closure (2026-12-26)
+
+- **Privacy & Policy (SCREEN-020): Completed — Owner Accepted.** Owner accepted B8.5 and reports manual UAT **TC-01–TC-05: 5/5 PASS**. This is owner-reported evidence, not an agent rerun. **External-opening failure feedback was not manually verified**; the aggregate acceptance does not establish that the failure-alert/retry path was exercised. Detailed device, final browser URL/redirect and per-case evidence were not supplied; none is inferred. Earlier B8.4/B8.5 approval/Not Run gates and proposed reader checklist below are historical, superseded by this bounded acceptance.
+- Accepted scope: one Profile Privacy & Policy entry opening exactly `https://yamak-kw.com/privacy` externally through the existing URL helper, concurrent-open guard, disabled/busy state and implemented failure feedback; existing theme/chevron/English conventions. Registration links/agreement unchanged. No native reader, WebView, API, duplicate legal content or dependency.
+- Existing limitations retained: full typecheck previously Failed at unchanged `src/components/app-tabs.web.tsx(27,38)` TS2322 (`/explore` typed route); lint Blocked by absent local ESLint CLI/config. Neither check nor any accepted test was repeated. Failure feedback remains source-reviewed only. B7/iOS limitations unchanged.
+- Owner authorizes one local commit on existing `main`, message `feat(profile): add external privacy policy link`. Exact scope: `src/app/(app)/(drawer)/(tabs)/profile.tsx`, `docs/PROJECT_PLAN.md`, `docs/PROJECT_CONTEXT.md`, including related B8.4/B8.5 documentation. Commit identity is the containing Git commit. Unrelated README.md and untracked debug.log excluded and preserved unchanged.
+- Closure validation: focused source/document diff, explicit staged names/content, whitespace and final Git-status/preservation checks only. No tests/builds, URL/API/database/environment operations, push, merge or branch change. **Next: STOP after local commit/status verification. Join Us remains Pending/unstarted; await separate owner instruction.**
+
+## B8.5 — Privacy & Policy external URL implementation (2026-12-26)
+
+**Implemented — Awaiting Owner Acceptance. Manual/native UAT and destination verification: Not Run.** Owner approved the external URL approach, superseding B8.4's native-reader recommendation and content/language approval gates for this scope. No legal content is copied or translated. Join Us remains Pending/unstarted; STOP before commit or further feature work.
+
+- Added one English **Privacy & Policy** Profile row targeting exactly `https://yamak-kw.com/privacy`. Reuses ProfileMenuItem, existing theme/chevron, external-browser accessibility label and existing handleOpenUrl (Linking.canOpenURL / Linking.openURL). The helper now returns success/failure; existing About Us/Powered By callers continue ignoring the result, with their targets/behavior retained.
+- Privacy handler uses a synchronous ref guard plus disabled/busy state while opening. A false capability result or rejected opening displays an Alert with retry guidance; finally clears the guard/state so the same row can retry. Promise completion means browser handoff only, not successful HTTP/page rendering.
+- No native reader/route, WebView, backend API, duplicate legal text, new dependency or localization. Registration privacy/Terms links and agreement validation are unchanged. No environment recreation, database/API access, automated behavioral tests, build, staging/commit/push or Join Us work. Unrelated README.md, existing B8.4 docs and debug.log preserved; B7/iOS acceptance limitations remain unchanged.
+
+### Focused validation
+
+- Changed Profile TSX transpile: Passed, 0 syntax diagnostics. Source/diff review checks exact destination, single entry, shared handler, guard before await, false/rejection feedback and finally cleanup. Documentation/source whitespace check: Passed.
+- Full typecheck: Failed only at the known unchanged src/components/app-tabs.web.tsx(27,38) TS2322 (/explore typed route); no Profile errors reported. Lint: Blocked by existing absent local ESLint CLI/config; no installation or auto-configuration attempted. Initial default Node shim was unconfigured; checks used the existing installed Node executable without environment changes.
+- Runtime/manual UAT and actual destination/redirect/content verification: **Not Run / Manual Validation Required**. Browser handoff failure differs from a website/network error shown after successful handoff; the app cannot infer page loading success.
+
+### Short owner manual UAT — all Not Run
+
+Prerequisites: existing integration environment and installed app, existing Test App User account, onboarding completed, internet access and an external browser. Reuse accounts/data; do not recreate the environment. Use existing build if it can load the updated JS; no new native dependency/build requirement introduced.
+
+| Case | Steps / expected result |
+|---|---|
+| PP-01 Menu | Open Profile: exactly one Privacy & Policy row, existing English style/chevron, accessible “opens in browser” label; other menu entries unchanged. |
+| PP-02 Destination | Tap once: external browser opens `https://yamak-kw.com/privacy`. Inspect the address bar and record actual final URL/redirects; verify the intended Yamak privacy page loads, not a 404, unrelated page or certificate error. Return to Profile. Any unexpected redirect/content requires owner review; do not change URL/legal text speculatively. |
+| PP-03 Concurrent/retry | Tap rapidly while opening is pending: one opening request, row disabled/busy until completion; return and tap again: opening works. Guard is for concurrent requests, not a debounce after completion. |
+| PP-04 Opening failure | Where safely reproducible using existing device/browser settings, verify inability to open browser gives the failure alert, then restore browser availability, dismiss and retry successfully. If not reproducible, record Not Verified; do not install tools or change project config. Offline page failure after browser opens is not an opening rejection. |
+| PP-05 Regression | Verify About Us/Powered By retain their URLs and Profile navigation remains intact. Using the existing registration flow, privacy still opens the same URL, Terms keeps its current URL, and existing agreement validation remains unchanged; no new account/data creation required. |
+
+**Current next step: STOP for owner UAT/acceptance before committing or starting Join Us.** B8.4 below is historical analysis; its static-reader proposal and future reader checklist do not apply to the approved implementation.
+
+## B8.4 — Privacy & Policy (SCREEN-020): source analysis (2026-12-26)
+
+**Analysis Complete — Awaiting Owner Approval. Implementation Pending; runtime/manual validation Not Run.** This bounded analysis supersedes the B8.3 next-screen stop for source/document work only. Contact Us remains owner-accepted (existing owner 7/7 PASS, not rerun); Join Us Pending/unstarted. Earlier conflicting next-step text below is historical.
+
+### Verified comparison
+
+| Area | Findings and source |
+|---|---|
+| Legacy screen/content | `yamak-mobile/src/screens/PrivacyAndPolicyScreen.tsx`: native Screen/ScrollView, close control calling goBack(), logo, translated PrivacyPolicyForYamak title and Terms&Conditions heading, hardcoded English policy body even under Arabic headings. No API call, WebView, external navigation, consent action/persistence, version or effective date. Text describes website activities; source presence does not establish current legal suitability for the app. |
+| Legacy navigation | `ScreenNames.ts` maps Privacy_And_Policy_Screen to PrivacyAndPolicy. `ProfileStack.tsx:34` registers a modal with hidden header; `StackNAvigaator.tsx` also registers it. `AboutYamakAppScreen.tsx:33-36` has a policy row; its Contact Us row incorrectly opens policy (legacy defect, do not port). Actual ProfileMainButtons has no direct policy entry: About Us opens https://yamak-kw.com, not the registered About screen. Registration alone does not prove reachability. |
+| External policy path | Legacy `components/auth/FooterArea.tsx:28` separately opens https://yamak-kw.com/privacy through Linking. Expo `src/app/register.tsx:194-195` retains that URL plus separate Terms URL and agreement validation. Website availability, redirects, language and equality to embedded text are Not Verified; no URL fetched/opened. |
+| Expo gap/reuse | No in-app policy route, Profile policy entry, About route or shared policy viewer found in src. No WebView/localization dependency found in package.json. Reuse ProfileMenuItem within the Profile hub, useThemeColors, safe-area/header/navigation patterns and BackIcon from profile/contact.tsx; reuse the existing app logo after verifying its asset path during implementation. Existing protected layout supplies auth/onboarding gates. |
+| Backend | Inspected routes/ and app/ source identifies no policy-content endpoint/controller. Mobile GET app-setting delegates to Dashboard AppSettingController::appSettingResource: identity/version/test/timestamp fields only, no legal body or URL. Authorization classes named Policy are unrelated. No backend/schema change needed for static parity; no database inspected. |
+| Documentation discrepancy | Archived rebuild/02-screen-inventory.md associates Privacy with app-setting; actual legacy screen does not call it and current backend resource has no policy fields. Treat source as evidence, not the archived API association. decisions/new-ui/main/privacy-policy/index.html explicitly says PROPOSED and contains placeholder legal text, demo date/email and a nonlegacy consent button. None is approved content. About is planned-only in the archived backlog; do not implement it to reach policy. |
+
+### KISS recommendation — not authorized for implementation
+
+Add one native static scrollable `src/app/(app)/profile/privacy.tsx` plus one direct Privacy & Policy row in the current Profile hub. Direct access adapts navigation because Expo lacks the About intermediary; owner approval required. Preserve existing About Us website behavior. Reuse contact.tsx layout/back patterns with history exit and /profile fallback, existing theme and logo; no new shared abstraction/store/viewer. Copy only the approved existing body with wording and order preserved. Native Text/ScrollView needs no WebView, HTML renderer, API or dependency. Static policy content requires no fetch once the protected route is accessible; whole-app offline operation is not implied.
+
+Keep registration privacy/Terms links and agreement validation unchanged; do not route registration into the protected reader. No legal rewrite, inferred translation, new acceptance button/tracking, date/email, backend change or About implementation. Replacing the native reader with an external URL changes legacy in-app/offline behavior and is not the recommended parity approach.
+
+### Owner decisions required
+
+1. **Content authority:** approve the exact legacy English body, or supply approved replacement text / designate the existing website as the destination. Currentness and app suitability cannot be assumed. No legal content will be invented or rewritten.
+2. **Language scope:** approve English body/headings consistent with the current shell, or specify legacy translated headings / provide approved Arabic legal text and authorize the language scope. Contact Us English approval does not automatically cover legal content. No silent global localization addition.
+3. **Scope/navigation:** approve the static native reader with direct Profile entry and existing back behavior, retaining registration's external link. No About screen, WebView, API or dependency required. Owner visual acceptance follows implementation.
+
+### Validation and next step
+
+Source/document review and focused documentation diff/whitespace checks only. Runtime/manual UAT, tests, build, lint/typecheck **Not Run**: documentation-only scope and unrelated checks excluded. No application code, URL/API/database access, dependencies, environment recreation, Notion write, staging/commit/push. Existing TS2322/ESLint/iOS limitations unchanged; debug.log preserved.
+
+Future owner manual checks (all **Not Run**): reuse existing environment/account; verify entry/back and no-history fallback, unchanged auth/onboarding, exact approved body/headings/logo, full scrolling/readability with text scaling/theme, content without network once accessible, and unchanged registration links/agreement. No test environment recreation required.
+
+**STOP for the three owner decisions and implementation approval. Only docs/PROJECT_PLAN.md and docs/PROJECT_CONTEXT.md updated.**
+
 ## B8.3 — Contact Us final acceptance and local Git closure (2026-12-26)
 
 - **Contact Us (SCREEN-019): Completed — Owner Accepted.** Owner accepted B8.2 and reports manual UAT **TC-01 through TC-07: 7/7 PASS**. This is owner-supplied acceptance evidence; tests were not rerun by the agent. Detailed per-case execution/device evidence was not supplied, so no extra test descriptions or independent verification are inferred. B8.1/B8.2 records below are historical analysis/implementation evidence and their earlier approval/Not Run gates are superseded by this acceptance only.
@@ -241,8 +312,8 @@ Completed: approved notification test modules/fixtures/diagnostics and default t
 - Contact Us (B8.1–B8.3 / SCREEN-019): Completed — Owner Accepted. Owner reports TC-01 through TC-07: 7/7 PASS; no tests rerun. Accepted source and related documentation are included in the owner-authorized local Git closure.
 - Existing TypeScript TS2322 at app-tabs.web.tsx(27,38) and absent ESLint CLI/config remain documented limitations. No build/runtime/environment/deployment claim is added by Git closure.
 - B7.6f remains accepted for implementation only; prior iOS mocked evidence 16/16 PASS retained, physical iPhone verification Not Run, IOS-01/IOS-02 Deferred.
-- Privacy & Policy and Join Us Pending/unstarted. Temporary debug.log excluded/preserved; no push, merge or next-screen work.
-- Next: STOP after local commit/status verification; await a separate owner instruction.
+- Privacy & Policy: Completed — Owner Accepted (B8.6); owner TC-01–TC-05 5/5 PASS, external-opening failure feedback not manually verified. Join Us Pending/unstarted. debug.log preserved.
+- Next: STOP after B8.6 authorized local commit/status verification; Join Us Pending/unstarted.
 
 ## Historical implementation and verification record
 
@@ -380,7 +451,7 @@ current plan lives in this file (§5–§6) and in `PROJECT_CONTEXT.md`.
 ### 0.3 Current execution plan (single source of truth)
 
 - **Current roadmap:** `PROJECT_PLAN.md` §5 (Phase B feature numbering B1…B11).
-- **Single next step:** `PROJECT_PLAN.md` §6 (**B8.3 Contact Us owner-accepted; STOP after authorized local Git closure, await a separate instruction**).
+- **Single next step:** `PROJECT_PLAN.md` §6 (**B8.6 Privacy & Policy owner-accepted; STOP after authorized local Git closure**).
   B5.9-A Backend source accepted; independent main-based Expo Edit implementation source-reviewed.
   B5.8 Delete checkpoint preserved separately; eight DU cases BLOCKED, final acceptance pending.
   B5.7 acceptance/TC-04 and B56-09 limitations remain unchanged.
@@ -1415,8 +1486,8 @@ not a process break.
 ---
 
 ## 6. CURRENT NEXT STEP — exactly one
-**NEXT = STOP after B8.3 local Git closure and final status verification; await a separate owner instruction.**
-B7.6f: Completed — Owner Accepted (implementation only). Contact Us Completed — Owner Accepted; owner manual TC-01 through TC-07: 7/7 PASS, not rerun. Privacy & Policy and Join Us Pending/unstarted. Physical iOS verification is Not Run. IOS-01 (Apple membership/APNs/signing/device enrollment) and IOS-02 (safe existing-backend access, iOS build and physical UAT) remain Deferred in existing Notion tasks. Pending Push By Topic owner UAT remains separate. No automatic implementation, runtime testing or Git publication is authorized by this recommendation.
+**NEXT = STOP after B8.6 authorized local Git closure and final status verification; await separate owner instruction.**
+B7.6f: Completed — Owner Accepted (implementation only). Contact Us Completed — Owner Accepted; owner manual TC-01 through TC-07: 7/7 PASS, not rerun. Privacy & Policy Completed — Owner Accepted (B8.6), owner TC-01–TC-05 5/5 PASS; external-opening failure feedback not manually verified; Join Us Pending/unstarted. Physical iOS verification is Not Run. IOS-01 (Apple membership/APNs/signing/device enrollment) and IOS-02 (safe existing-backend access, iOS build and physical UAT) remain Deferred in existing Notion tasks. Pending Push By Topic owner UAT remains separate. No automatic implementation, runtime testing or Git publication is authorized by this recommendation.
 Earlier B5.9 next-step wording is historical; see the corresponding later closure records rather than treating it as an active execution instruction.
 
 ### 6.0 Historical B5.7 next step — superseded by B5.9-B
