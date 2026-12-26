@@ -1,3 +1,97 @@
+## B8.3 — Contact Us final acceptance and local Git closure (2026-12-26)
+
+- **Contact Us (SCREEN-019): Completed — Owner Accepted.** Owner accepted B8.2 and reports manual UAT **TC-01 through TC-07: 7/7 PASS**. This is owner-supplied acceptance evidence; tests were not rerun by the agent. Detailed per-case execution/device evidence was not supplied, so no extra test descriptions or independent verification are inferred. B8.1/B8.2 records below are historical analysis/implementation evidence and their earlier approval/Not Run gates are superseded by this acceptance only.
+- Accepted scope: protected `/profile/contact` and one Profile entry; one Customer Service number `+965 50535103`, exact `tel:+96550535103` action, failure/retry and duplicate-open guard; existing theme/components/English conventions; no legacy branch/other-number/social content, new API/dependency/localization or backend changes.
+- Owner authorized one local commit on the existing `main` branch with message `feat(profile): add customer service contact screen`. Exact scope: `src/app/(app)/profile/contact.tsx`, `src/app/(app)/(drawer)/(tabs)/profile.tsx`, `docs/PROJECT_PLAN.md`, `docs/PROJECT_CONTEXT.md`. The documentation commit identity is the containing Git commit; no self-referential hash is recorded. Related B8.1 analysis and B8.2 implementation documentation are included; earlier unrelated history is preserved.
+- **Limitations retained:** prior full typecheck Failed at existing `src/components/app-tabs.web.tsx(27,38)` TS2322 (`/explore` typed route); lint Blocked by absent project ESLint CLI/config. No new validation pass is claimed for these limitations and neither command was rerun in this closure. B7.6f/iOS acceptance boundaries remain unchanged: implementation owner-accepted, existing mocked tests 16/16 PASS, physical iPhone verification Not Run, IOS-01/IOS-02 Deferred.
+- Closure verification is limited to source/document review, explicit staged-path/content checks, whitespace and preservation checks, plus final Git status. No application rewrite, repeated test, live call/API/database/environment/build operation, push, merge or next-screen work. Temporary untracked `debug.log` is excluded and retained unchanged.
+- **Next: STOP after the authorized local commit and status verification. Privacy & Policy and Join Us remain Pending/unstarted; await a separate owner instruction.**
+
+## B8.2 — Contact Us (SCREEN-019) implementation (2026-12-26)
+
+- **Status: Implemented — Awaiting Owner Acceptance. Manual/runtime UAT: Not Run.** Owner authorizes this bounded Contact Us implementation and supersedes the B8.1 proposal/content/language approval gates below. Privacy & Policy and Join Us remain Pending/unstarted; STOP before commit or the next screen.
+- **Approved content decision:** one **Customer Service** contact, displayed exactly `+965 50535103`; call target exactly `tel:+96550535103`. All legacy branch labels/other phone entries and all social links/icons/placeholders are excluded from the new screen. No email, WhatsApp, chat or form. Legacy source and historical analysis remain intact as evidence, not active content requirements.
+- Added `src/app/(app)/profile/contact.tsx`: route `/profile/contact` inherits the existing `(app)/_layout.tsx` authentication/onboarding gate without changing it. Reuses existing safe-area/header/BackIcon/theme patterns; Back uses navigation history or falls back to `/profile`. One Customer Service card and call action; no decorative/social icons or placeholders. Existing English UI conventions reused as explicitly requested; no localization infrastructure introduced.
+- Updated only `src/app/(app)/(drawer)/(tabs)/profile.tsx` application code besides the new screen: one `Contact Us` menu row (`menu-contact-us`) and route callback, matching existing typed-route fallback convention. Other Profile actions, tabs, drawer and authentication unchanged.
+- Call is initiated only by explicit button press through awaited React Native `Linking.openURL`. Ref guard plus disabled/busy state prevents concurrent opening; failure shows `Unable to open the phone app. Please try again.` in an accessible alert; a subsequent call-button press clears the error/retries. Finally restores the button on success/failure. No real call placed or OS handoff invoked during development. No new API, backend change, request/location coupling, dependency, credential, native config or environment change.
+- **Focused static validation:** both modified/new TSX files transpile with **0 syntax diagnostics**; source review confirms route protection, exact displayed/dial values, no excluded content and success/error/finally paths; focused tracked diff and new-file whitespace checks **Passed**. Full `tsc --noEmit` **Failed** only on the documented existing `src/components/app-tabs.web.tsx(27,38)` TS2322 (`/explore`). Lint **Blocked** because project ESLint CLI/configuration is absent; no bootstrap/install. No automated behavioral tests added/run under the manual-testing policy; source checks do not establish native navigation/dialer/error/accessibility acceptance.
+- Existing B8.1 documentation edits were preserved. B7.6f remains owner-accepted for implementation only; existing iOS mocked evidence 16/16 PASS was not rerun, physical iPhone verification Not Run and IOS-01/IOS-02 Deferred. Existing untracked debug.log preserved. No staging/commit/push, app/build startup, API/database access, accepted-test rerun or test-environment recreation.
+
+### B8.2 short owner manual UAT checklist — all Not Run
+
+Prerequisites: existing installed app/development workflow and existing onboarded Test App User; reuse the current environment. No actual phone call or new test data required.
+
+- [ ] **Navigation/protection:** Profile has one Contact Us entry; it opens `/profile/contact`; Back returns to Profile, or direct entry without history falls back to Profile. Unauthenticated access uses the existing auth gate. Other Profile/tab/drawer actions remain unchanged.
+- [ ] **Content/layout:** only Customer Service and `+965 50535103`, plus the call/navigation controls; no branch labels/other numbers/social links/icons/placeholders. Check small screen, large text and accessible call/error labels using the current language conventions.
+- [ ] **Dialer target:** tap Call Customer Service; verify `+96550535103` in the system phone UI, then cancel **before calling**. Rapid taps while opening must not initiate concurrent opens; returning leaves the screen usable.
+- [ ] **Failure/retry:** where the existing owner-controlled device/emulator has no phone handler or rejects the open, verify the clear inline error and re-enabled call button; retry clears/replaces the error appropriately. If that condition is unavailable, record Not Run rather than infer a pass. No actual call.
+
+Reference checked before implementation: [React Native 0.86 Linking](https://reactnative.dev/docs/0.86/linking) and [Expo SDK 57 Router](https://docs.expo.dev/versions/v57.0.0/sdk/router/). **Next: owner manual acceptance; no commit or next-screen work until authorized.**
+
+## B8.1 — Contact Us (SCREEN-019): source analysis (2026-12-26)
+
+**Status: Analysis Complete — Awaiting Owner Approval. Implementation Pending; manual/runtime UAT Not Run.** This request authorizes Contact Us analysis/documentation only, superseding the earlier B8-not-started stop for this bounded analysis. B8 remains in progress at analysis level only; Privacy & Policy and Join Us remain Pending/unstarted. B7.6f remains Completed — Owner Accepted (implementation only), iOS mocked checks 16/16 PASS (existing evidence), physical iPhone verification Not Run, IOS-01/IOS-02 Deferred. No accepted tests repeated.
+
+### Verified current behavior and source
+
+| Area | Source findings |
+|---|---|
+| Legacy screen | `yamak-mobile/src/screens/ContactUsScreen.tsx:17-37,70-139`: custom safe-area header with translated Contact Us title/back action; four pressable support rows with app logo, localized EN/AR branch name and phone; off-white layout, phone icon and Follow Us footer. No inputs, contact form, email/WhatsApp action, async fetch, loading state or screen-specific API call. |
+| Navigation | Profile Contact Us button (`src/components/Profile/ProfileMainButtons.tsx:89`) opens `ScreenNames.ContactUs_Screen`; registered with hidden stack header at `src/navigations/ProfileStack.tsx:36`; custom `AppHeader` calls `goBack()` and mirrors its chevron for Arabic. Separate About screen Contact Us row incorrectly points to Privacy (`src/screens/AboutYamakAppScreen.tsx:41-42`); record as a legacy defect, do not port or repair it in B8.1. |
+| Phone action/validation | Legacy `Linking.openURL('tel:' + phone.trim())` only; formatted spaces/parentheses retained. No format validation, handler-availability check, awaited error handling or failure UI. Its item type incorrectly declares name as string although runtime data is `{en,ar}`. There is no form validation because no form exists. |
+| Social footer | `yamak-mobile/src/components/ui/FollowUsFotter.tsx:13-38`: explicit taps open fixed X/Twitter, LinkedIn, Instagram and Facebook HTTPS URLs via Linking; no backend dependency or failure handling. Logo/social assets are referenced by `src/constants/AppImgs.ts:2-6`. |
+| Expo | `src/app/(app)/(drawer)/(tabs)/profile.tsx:138-166` has no Contact Us entry; no contact route/API module/footer currently found. Existing `/profile/edit` demonstrates the child-route/custom-header pattern; `(app)/_layout.tsx` supplies auth/onboarding protection. Drawer is intentionally Home/Map/Profile only; no new tab/drawer item proposed. |
+
+Legacy contact data (source snapshot, not independently verified as current business contacts):
+
+| Branch (legacy order) | Display phone | Proposed normalized dial target, subject to owner confirmation |
+|---|---|---|
+| Salmiya | (+965) 50535103 | `tel:+96550535103` |
+| Hawally | (+965) 50759505 | `tel:+96550759505` |
+| Farwaniya | (+965) 50759505 | `tel:+96550759505` |
+| Sabah Salem | (+965) 66917953 | `tel:+96566917953` |
+
+Social targets in the active footer: `https://twitter.com/yamak_kw`; `https://www.linkedin.com/in/yamak-undefined-a0923929a/`; `https://www.instagram.com/yamak.app/`; `https://www.facebook.com/profile.php?id=61552273411460`. No URL was opened or ownership/availability verified. The shared Hawally/Farwaniya number and LinkedIn slug containing `undefined` require owner confirmation; do not silently change them.
+
+### APIs, dependencies and requirement discrepancies
+
+- **Actual Contact Us dependency: none beyond static data, existing locale/navigation/UI and React Native Linking.** `yamak-mobile/src/constants/messages.ts:8` is a WhatsApp message helper called from Vehicle Details, not Contact Us; `MessagesScreen.tsx` is a placeholder. Neither establishes a Contact Us message-submission API.
+- Backend `routes/api_mobile.php:41` exposes public `GET /api/mobile/v1/app-setting`; `Mobile/AppSettingController.php:11-19` returns the oldest settings row or 400, but Dashboard `AppSettingController.php:65-78` serializes only app version/test/timestamp fields, not support contacts. No Contact Us/message-submission endpoint was found in the inspected Mobile route/controller surface.
+- Backend `Models/Website.php` and `Dashboard/WebsiteController.php:75-119` contain company-specific `contactUs.address.{en,ar}`, phone and email. Public `GET /api/dashboard/v1/websites/domains?domainUrl=...` (`routes/api_dashboard.php:48`, outside dashboard auth) returns a website resource; website admin writes are authenticated. This is a separate website/company contract, not the four Yamak support branches. It is not consumed by Legacy Contact Us and must not be substituted or called from Mobile without an approved requirement. No backend change/migration is needed for legacy parity.
+- Canonical plan hierarchy (§0/§3) makes actual Legacy source the functional reference. Archived `13-SCREEN-BY-SCREEN-REBUILD-PLAN.md:895-900` prescribes `/profile/contact` plus phone/mail/WhatsApp, and `02-screen-inventory.md:206-212` attributes WhatsApp/mail behavior and messages.ts to this screen; those channel claims conflict with current source. Preserve the proposed route, but treat extra channels as unapproved scope requiring destinations and a decision.
+- `decisions/new-ui/main/contact-us/index.html:13-41` explicitly says PROPOSED/requires approval and uses demo contacts, response-time claims, WhatsApp/FreshChat and a nonfunctional Subject/Message form. It is not approved functional/UI authority. Do not copy fake contacts, promise fast responses, add a Send button without a real contract, or pull FreshChat (B10) into B8.1. Final design approval follows the existing lifecycle.
+- Product specification `archive/rebuild/YAMAK-MOBILE-REBUILD-SPEC.md:43-48` requires EN/AR/RTL, but current Expo package/source has no wired i18n/locale switch; existing Profile labels are English. Legacy supplies bilingual branch names. This discrepancy requires an explicit scoped language decision; do not silently claim full bilingual parity or introduce a global localization framework in this slice.
+
+### Recommended smallest implementation (proposal, not approved or implemented)
+
+1. Add `src/app/(app)/profile/contact.tsx` under existing auth/onboarding protection, plus one real Contact Us entry in the existing Profile hub. Back returns to the caller; direct entry without history falls back to `/profile`. Keep tabs/drawer and other Profile actions unchanged.
+2. Keep four readonly support entries and approved social URLs local to the screen; preserve legacy EN/AR content and order. Reuse `assets/images/appLogo.png`, theme/safe-area/Pressable patterns and existing `BackIcon`/`PhoneIcon`. Simple labeled social links avoid introducing an icon package or shared footer abstraction for one consumer.
+3. Separate display phone from canonical `+965...` dial value; only explicit taps open fixed `tel:`/approved HTTPS targets. Reject missing/malformed targets, await external open, prevent duplicate taps while opening, and show a concise failure message without logging sensitive data. Follow the existing Vehicle Details dialer/error pattern (`src/app/(app)/vehicle/[id].tsx:102,592`) without coupling to provider data, location, POST /requests or request lifecycle. Its private normalizer is not an existing shared utility; do not extract/refactor that feature for four fixed values.
+4. No Contact Us fetch/API wrapper/context/store, contact form, email/WhatsApp, chat SDK, new dependency, credential, environment, native permission/configuration or backend change proposed. Preserve existing application-level auth/onboarding/notification networking; local screen data does not imply the whole application makes no requests. Existing TypeScript TS2322 and absent ESLint tooling remain separate limitations.
+
+### Owner decisions required before implementation
+
+- Approve the **four phone entries plus social links** parity scope and confirm current numbers/EN+AR branch labels/URLs, especially the duplicate number and LinkedIn slug. Any email/WhatsApp/form requirement needs verified destinations/contract and separate scope; recommendation is to omit these extras for this slice.
+- Resolve language scope: explicitly allow an English functional slice consistent with the current shell while retaining Arabic content for later localization, or approve a concrete EN/AR approach before implementation. Full localization is not currently available to reuse; no implicit exception to product requirements is assumed.
+- Approve the functional route/Profile entry and existing-theme implementation. The proposed prototype is not approved; final UI remains subject to the normal design review.
+
+### Focused manual UAT plan (proposed; all Not Run)
+
+Prerequisites: approved implementation/content/language scope; existing app/integration setup and existing Test App User; existing onboarded authenticated session. No new data, accounts or environment. Owner controls any external-app actions; no actual call/message/post is required.
+
+| Case | Owner steps and expected result |
+|---|---|
+| CU-01 Navigation/gate | Profile → Contact Us → Back restores Profile; direct route with no history falls back to Profile. Unauthenticated entry uses the existing auth gate; tab/drawer unchanged. |
+| CU-02 Content | Four branches/order/approved names and display numbers/logo/footer match the accepted source list, including any owner-approved corrections. No demo contacts, form or unsupported channels. |
+| CU-03 Dialer | Tap each phone once; verify the expected normalized target in the dialer, then cancel **before calling**. No provider request, message or success/delivery claim. |
+| CU-04 Social links | Only with explicit owner permission, tap each approved link; expected browser/app target matches the approved HTTPS URL. No login, posting or contact action. If external navigation is not authorized, leave Not Run. |
+| CU-05 Failure/resilience | On an owner-approved device without a dialer or with an unavailable external handler, show a clear failure and keep navigation usable; repeated taps cannot start concurrent opens. Review invalid-target guards from source rather than alter production contacts. |
+| CU-06 Layout/language/local data | Small screen, large text and screen-reader labels remain usable; verify the approved language/RTL scope honestly. Once the screen is accessible, static contacts need no screen-specific fetch; global gate/network behavior remains unchanged. |
+
+### Analysis validation and handoff
+
+Source/document inspection only; no application code, API call, external navigation/message, database access, tests/builds, environment change or Git publication. Existing `debug.log` remains excluded/unmodified. Documentation whitespace and focused diff review Passed; runtime/manual UAT Not Run. Only `docs/PROJECT_PLAN.md` and `docs/PROJECT_CONTEXT.md` updated. **STOP awaiting owner decisions/approval for Contact Us implementation only; do not start Privacy & Policy or Join Us.**
+
 ## Local Git checkpoint — owner authorized (2026-12-26)
 
 - Owner accepts B7.6f implementation with documented verification limitations and authorizes all reviewed pending project changes to be committed locally on their existing branches. This supersedes historical no-commit/cleanup-only gates for this checkpoint only. No push, merge, rebase, reset, branch deletion/change or B8 work.
@@ -144,11 +238,11 @@ Completed: approved notification test modules/fixtures/diagnostics and default t
 
 ## Current state and next step
 
-- B7.6f: Completed — Owner Accepted (implementation only). iOS mocked tests: 16/16 PASS (existing evidence); physical iPhone verification: Not Run.
-- IOS-01 and IOS-02: Deferred. B8: Pending; not started. Android acceptance and pending Push By Topic owner UAT preserved independently.
-- Reviewed Backend and Expo implementation saved in local commits; documentation checkpoint recorded separately. Dashboard, Drivers and legacy Mobile unchanged. Expo temporary debug.log excluded and retained.
-- Known unrelated TypeScript TS2322 and absent ESLint CLI/config unchanged. No accepted tests repeated; no build/database/environment operation or remote Git publication.
-- Next step: STOP after local Git verification; await separate authorization before B8.
+- Contact Us (B8.1–B8.3 / SCREEN-019): Completed — Owner Accepted. Owner reports TC-01 through TC-07: 7/7 PASS; no tests rerun. Accepted source and related documentation are included in the owner-authorized local Git closure.
+- Existing TypeScript TS2322 at app-tabs.web.tsx(27,38) and absent ESLint CLI/config remain documented limitations. No build/runtime/environment/deployment claim is added by Git closure.
+- B7.6f remains accepted for implementation only; prior iOS mocked evidence 16/16 PASS retained, physical iPhone verification Not Run, IOS-01/IOS-02 Deferred.
+- Privacy & Policy and Join Us Pending/unstarted. Temporary debug.log excluded/preserved; no push, merge or next-screen work.
+- Next: STOP after local commit/status verification; await a separate owner instruction.
 
 ## Historical implementation and verification record
 
@@ -286,7 +380,7 @@ current plan lives in this file (§5–§6) and in `PROJECT_CONTEXT.md`.
 ### 0.3 Current execution plan (single source of truth)
 
 - **Current roadmap:** `PROJECT_PLAN.md` §5 (Phase B feature numbering B1…B11).
-- **Single next step:** `PROJECT_PLAN.md` §6 (**B5.9-C.1 complete: targeted locale/allowlist correction, then authorized guarded Backend tests**).
+- **Single next step:** `PROJECT_PLAN.md` §6 (**B8.3 Contact Us owner-accepted; STOP after authorized local Git closure, await a separate instruction**).
   B5.9-A Backend source accepted; independent main-based Expo Edit implementation source-reviewed.
   B5.8 Delete checkpoint preserved separately; eight DU cases BLOCKED, final acceptance pending.
   B5.7 acceptance/TC-04 and B56-09 limitations remain unchanged.
@@ -1321,8 +1415,8 @@ not a process break.
 ---
 
 ## 6. CURRENT NEXT STEP — exactly one
-**NEXT DEVELOPMENT = B8 source analysis: Privacy & policy, Contact us, Join us (SCREEN-020/019/021), subject to separate owner authorization.**
-B7.6f: Completed — Owner Accepted (implementation only). B8: Pending; not started. Physical iOS verification is Not Run. IOS-01 (Apple membership/APNs/signing/device enrollment) and IOS-02 (safe existing-backend access, iOS build and physical UAT) remain Deferred in existing Notion tasks. Pending Push By Topic owner UAT remains separate. No automatic implementation, runtime testing or Git publication is authorized by this recommendation.
+**NEXT = STOP after B8.3 local Git closure and final status verification; await a separate owner instruction.**
+B7.6f: Completed — Owner Accepted (implementation only). Contact Us Completed — Owner Accepted; owner manual TC-01 through TC-07: 7/7 PASS, not rerun. Privacy & Policy and Join Us Pending/unstarted. Physical iOS verification is Not Run. IOS-01 (Apple membership/APNs/signing/device enrollment) and IOS-02 (safe existing-backend access, iOS build and physical UAT) remain Deferred in existing Notion tasks. Pending Push By Topic owner UAT remains separate. No automatic implementation, runtime testing or Git publication is authorized by this recommendation.
 Earlier B5.9 next-step wording is historical; see the corresponding later closure records rather than treating it as an active execution instruction.
 
 ### 6.0 Historical B5.7 next step — superseded by B5.9-B
