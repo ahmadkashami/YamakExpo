@@ -65,6 +65,10 @@ export default function ProfileScreen() {
     router.push('/profile/contact' as never);
   }, [router]);
 
+  const handleJoinUs = useCallback(() => {
+    router.push('/profile/join-us' as never);
+  }, [router]);
+
   // B4.2/B4.3: the single real entry point to the protected Edit Profile route.
   // The target screen keeps Name/Phone edits local, so no refresh or
   // revalidation is needed when returning to this hub.
@@ -178,6 +182,7 @@ export default function ProfileScreen() {
           icon={<SymbolView name={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }}
             size={20} tintColor={colors.primary} />} />
         <ProfileMenuItem label="Contact Us" onPress={handleContactUs} testID="menu-contact-us" />
+        <ProfileMenuItem label="Join Us" onPress={handleJoinUs} testID="menu-join-us" />
         <ProfileMenuItem
           label="Privacy & Policy"
           onPress={handlePrivacyPolicy}
